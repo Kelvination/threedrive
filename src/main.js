@@ -1,6 +1,8 @@
 import './style.css'
 import * as THREE from 'three'
 import { GUI } from 'lil-gui'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 
 let scene, camera, renderer
 let physicsWorld
@@ -9,6 +11,7 @@ let wheelMeshes = []
 let keyStates = {}
 let Ammo
 let gui
+let coordsDisplay
 
 // Physics parameters (now mutable for GUI)
 const params = {
@@ -69,11 +72,28 @@ function init() {
   setupPhysicsWorld()
   setupScene()
   createGround()
-  createRamps()
+  // createRamps() // Disabled for now
+  loadBlocks()
   createVehicle()
   setupControls()
   setupGUI()
+  setupCoordsDisplay()
   window.addEventListener('resize', onWindowResize)
+}
+
+function setupCoordsDisplay() {
+  coordsDisplay = document.createElement('div')
+  coordsDisplay.style.position = 'absolute'
+  coordsDisplay.style.top = '10px'
+  coordsDisplay.style.left = '10px'
+  coordsDisplay.style.color = 'white'
+  coordsDisplay.style.fontFamily = 'monospace'
+  coordsDisplay.style.fontSize = '16px'
+  coordsDisplay.style.backgroundColor = 'rgba(0, 0, 0, 0.5)'
+  coordsDisplay.style.padding = '10px'
+  coordsDisplay.style.borderRadius = '5px'
+  coordsDisplay.style.pointerEvents = 'none'
+  document.body.appendChild(coordsDisplay)
 }
 
 function setupGUI() {
@@ -194,57 +214,134 @@ function createGround() {
   }
 }
 
-function createCurvedRamp(x, z, rotation, width, length, maxHeight, segments = 10) {
+function createCurvedRamp(x, z, rotation, width, length, maxHeight, segments = 20) {
   const rampMaterial = new THREE.MeshLambertMaterial({ color: 0x666666, flatShading: true })
 
-  // Create curved ramp using multiple segments
-  const segmentLength = length / segments
+  // Create vertices for the curved ramp mesh
+  const vertices = []
+  const indices = []
 
-  for (let i = 0; i < segments; i++) {
+  // Generate curved profile - top surface vertices
+  for (let i = 0; i <= segments; i++) {
     const progress = i / segments
-    const nextProgress = (i + 1) / segments
+    const height = maxHeight * progress * progress
+    const zPos = progress * length
 
-    // Quadratic curve for smooth ramp
-    const currentHeight = maxHeight * progress * progress
-    const nextHeight = maxHeight * nextProgress * nextProgress
-    const avgHeight = (currentHeight + nextHeight) / 2
-    const angle = -Math.atan((nextHeight - currentHeight) / segmentLength)
-
-    const segmentGeometry = new THREE.BoxGeometry(width, 0.5, segmentLength)
-    const segmentMesh = new THREE.Mesh(segmentGeometry, rampMaterial)
-
-    // Position relative to ramp start
-    const localZ = (progress * length) + segmentLength / 2 - length / 2
-
-    // Apply rotation and positioning
-    const cos = Math.cos(rotation)
-    const sin = Math.sin(rotation)
-    const worldX = x + localZ * sin
-    const worldZ = z + localZ * cos
-
-    segmentMesh.position.set(worldX, avgHeight, worldZ)
-    segmentMesh.rotation.set(angle, rotation, 0)
-    segmentMesh.castShadow = true
-    segmentMesh.receiveShadow = true
-    scene.add(segmentMesh)
-
-    // Physics shape for segment
-    const segmentShape = new Ammo.btBoxShape(new Ammo.btVector3(width / 2, 0.25, segmentLength / 2))
-    const segmentTransform = new Ammo.btTransform()
-    segmentTransform.setIdentity()
-    segmentTransform.setOrigin(new Ammo.btVector3(worldX, avgHeight, worldZ))
-
-    const threeQuat = new THREE.Quaternion()
-    threeQuat.setFromEuler(new THREE.Euler(angle, rotation, 0, 'XYZ'))
-    const quat = new Ammo.btQuaternion(threeQuat.x, threeQuat.y, threeQuat.z, threeQuat.w)
-    segmentTransform.setRotation(quat)
-
-    const motionState = new Ammo.btDefaultMotionState(segmentTransform)
-    const rbInfo = new Ammo.btRigidBodyConstructionInfo(0, motionState, segmentShape, new Ammo.btVector3(0, 0, 0))
-    const segmentBody = new Ammo.btRigidBody(rbInfo)
-    segmentBody.setFriction(0.8)
-    physicsWorld.addRigidBody(segmentBody)
+    // Create two vertices for width (left and right)
+    vertices.push(
+      -width / 2, height, zPos,  // Left vertex
+      width / 2, height, zPos    // Right vertex
+    )
   }
+
+  // Add bottom surface vertices (ground level)
+  for (let i = 0; i <= segments; i++) {
+    const progress = i / segments
+    const zPos = progress * length
+
+    vertices.push(
+      -width / 2, 0, zPos,  // Left bottom vertex
+      width / 2, 0, zPos    // Right bottom vertex
+    )
+  }
+
+  const bottomStartIndex = (segments + 1) * 2
+
+  // Create faces for the top surface
+  for (let i = 0; i < segments; i++) {
+    const base = i * 2
+    indices.push(
+      base, base + 2, base + 1,
+      base + 1, base + 2, base + 3
+    )
+  }
+
+  // Create faces for the bottom surface (reversed winding)
+  for (let i = 0; i < segments; i++) {
+    const base = bottomStartIndex + i * 2
+    indices.push(
+      base, base + 2, base + 1,
+      base + 2, base + 3, base + 1
+    )
+  }
+
+  // Create side faces - left side (reversed)
+  for (let i = 0; i < segments; i++) {
+    const topLeft = i * 2
+    const bottomLeft = bottomStartIndex + i * 2
+    indices.push(
+      topLeft, bottomLeft, topLeft + 2,
+      topLeft + 2, bottomLeft, bottomLeft + 2
+    )
+  }
+
+  // Create side faces - right side (reversed)
+  for (let i = 0; i < segments; i++) {
+    const topRight = i * 2 + 1
+    const bottomRight = bottomStartIndex + i * 2 + 1
+    indices.push(
+      topRight, topRight + 2, bottomRight,
+      bottomRight, topRight + 2, bottomRight + 2
+    )
+  }
+
+  // Front face (start) - reversed
+  indices.push(
+    0, 1, bottomStartIndex,
+    bottomStartIndex, 1, bottomStartIndex + 1
+  )
+
+  // Back face (end) - reversed
+  const lastTop = segments * 2
+  const lastBottom = bottomStartIndex + segments * 2
+  indices.push(
+    lastTop, lastBottom, lastTop + 1,
+    lastTop + 1, lastBottom, lastBottom + 1
+  )
+
+  // Create Three.js mesh
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3))
+  geometry.setIndex(indices)
+  geometry.computeVertexNormals()
+
+  const rampMesh = new THREE.Mesh(geometry, rampMaterial)
+  rampMesh.position.set(x, 0, z)
+  rampMesh.rotation.y = rotation
+  rampMesh.castShadow = true
+  rampMesh.receiveShadow = true
+  scene.add(rampMesh)
+
+  // Create simplified physics collision shape using btConvexHullShape
+  // Only use corner vertices for performance
+  const convexHullShape = new Ammo.btConvexHullShape()
+
+  // Add only the 8 key corner vertices in local space
+  convexHullShape.addPoint(new Ammo.btVector3(-width / 2, 0, 0), false)
+  convexHullShape.addPoint(new Ammo.btVector3(width / 2, 0, 0), false)
+  convexHullShape.addPoint(new Ammo.btVector3(-width / 2, maxHeight, length), false)
+  convexHullShape.addPoint(new Ammo.btVector3(width / 2, maxHeight, length), false)
+  convexHullShape.addPoint(new Ammo.btVector3(-width / 2, 0, length), false)
+  convexHullShape.addPoint(new Ammo.btVector3(width / 2, 0, length), false)
+  // Add a couple mid-points for better curve approximation
+  convexHullShape.addPoint(new Ammo.btVector3(-width / 2, maxHeight * 0.25, length * 0.5), false)
+  convexHullShape.addPoint(new Ammo.btVector3(width / 2, maxHeight * 0.25, length * 0.5), true)
+
+  const rampTransform = new Ammo.btTransform()
+  rampTransform.setIdentity()
+  rampTransform.setOrigin(new Ammo.btVector3(x, 0, z))
+
+  // Use Three.js to create quaternion from rotation
+  const threeQuat = new THREE.Quaternion()
+  threeQuat.setFromEuler(new THREE.Euler(0, rotation, 0, 'XYZ'))
+  const quat = new Ammo.btQuaternion(threeQuat.x, threeQuat.y, threeQuat.z, threeQuat.w)
+  rampTransform.setRotation(quat)
+
+  const motionState = new Ammo.btDefaultMotionState(rampTransform)
+  const rbInfo = new Ammo.btRigidBodyConstructionInfo(0, motionState, convexHullShape, new Ammo.btVector3(0, 0, 0))
+  const rampBody = new Ammo.btRigidBody(rbInfo)
+  rampBody.setFriction(0.8)
+  physicsWorld.addRigidBody(rampBody)
 }
 
 function createRamps() {
@@ -253,6 +350,144 @@ function createRamps() {
   createCurvedRamp(60, 60, -Math.PI / 4, 12, 20, 5)
   createCurvedRamp(-30, -50, Math.PI / 3, 18, 28, 7)
   createCurvedRamp(70, -60, -Math.PI / 6, 14, 22, 6)
+}
+
+function loadBlocks() {
+  const loader = new GLTFLoader()
+
+  // Setup DRACOLoader for compressed geometry
+  const dracoLoader = new DRACOLoader()
+  dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/')
+  loader.setDRACOLoader(dracoLoader)
+
+  loader.load('/block-viewer/public/blocks.glb', (gltf) => {
+    console.log('All blocks in GLB:', gltf.scene.children.map(child => child.name))
+
+    // Helper function to place any block type
+    const placeBlock = (blockName, x, y, z, rotationY = 0) => {
+      // Find the block node
+      let blockNode = null
+      gltf.scene.traverse((node) => {
+        if (node.name === blockName && node.type === 'Mesh') {
+          blockNode = node
+        }
+      })
+
+      if (!blockNode) {
+        console.warn(`Block ${blockName} not found`)
+        return
+      }
+
+      // Clone the block
+      const block = blockNode.clone()
+
+      // Account for original GLB offset
+      const originalOffset = blockNode.position.clone()
+
+      block.position.set(
+        x + originalOffset.x,
+        y + originalOffset.y,
+        z + originalOffset.z
+      )
+      block.rotation.y = rotationY
+      block.castShadow = true
+      block.receiveShadow = true
+
+      // Set material
+      block.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true
+          child.receiveShadow = true
+          child.material = new THREE.MeshLambertMaterial({
+            color: 0x666666,
+            flatShading: true
+          })
+        }
+      })
+
+      scene.add(block)
+
+      // Get bounding box
+      scene.updateMatrixWorld(true)
+      const bbox = new THREE.Box3().setFromObject(block)
+      const bboxCenter = new THREE.Vector3()
+      bbox.getCenter(bboxCenter)
+
+      // Create physics using convex hull from actual vertices
+      // Since the visual mesh is already rotated, the world matrix includes rotation
+      // We need to extract vertices in world space, then make them relative to center
+      const convexHullShape = new Ammo.btConvexHullShape()
+
+      let vertexCount = 0
+      block.traverse((child) => {
+        if (child.isMesh && child.geometry) {
+          const posAttr = child.geometry.attributes.position
+          if (posAttr) {
+            for (let i = 0; i < posAttr.count; i++) {
+              const vertex = new THREE.Vector3()
+              vertex.fromBufferAttribute(posAttr, i)
+
+              // Apply the child's world matrix (includes parent rotation)
+              vertex.applyMatrix4(child.matrixWorld)
+
+              // Make relative to bbox center (physics body position)
+              vertex.sub(bboxCenter)
+
+              convexHullShape.addPoint(
+                new Ammo.btVector3(vertex.x, vertex.y, vertex.z),
+                i === posAttr.count - 1
+              )
+              vertexCount++
+            }
+          }
+        }
+      })
+
+      // Physics body at bbox center with NO rotation
+      // The rotation is already baked into the vertices we extracted
+      const blockTransform = new Ammo.btTransform()
+      blockTransform.setIdentity()
+      blockTransform.setOrigin(new Ammo.btVector3(bboxCenter.x, bboxCenter.y, bboxCenter.z))
+
+      const motionState = new Ammo.btDefaultMotionState(blockTransform)
+      const rbInfo = new Ammo.btRigidBodyConstructionInfo(0, motionState, convexHullShape, new Ammo.btVector3(0, 0, 0))
+      const blockBody = new Ammo.btRigidBody(rbInfo)
+      blockBody.setFriction(0.8)
+      physicsWorld.addRigidBody(blockBody)
+
+      console.log(`Placed ${blockName} at (${x}, ${y}, ${z}) with ${vertexCount} vertices`)
+    }
+
+    // Place blocks - spread out and away from spawn (0, 2, 0)
+    // Car spawns at (0, 2, 0)
+
+    // Simple ramp
+    placeBlock('BlockSlopeUp', 50, 0, 0)
+
+    // Full block
+    placeBlock('Block', -50, 0, 0)
+
+    // Ramp down
+    placeBlock('BlockSlopeDown', 50, 0, -50)
+
+    // Half block
+    placeBlock('HalfBlock', -50, 0, 50)
+
+    // Bridge
+    placeBlock('BlockBridge', 0, 0, -80)
+
+    // Quarter block
+    placeBlock('QuarterBlock', 0, 0, 80)
+
+    // Inner corner
+    placeBlock('BlockInnerCorner', 80, 0, 0)
+
+    // Sloped blocks with rotation
+    placeBlock('BlockSlopedUp', -80, 0, -50, Math.PI / 2)
+    placeBlock('BlockSlopedDown', -80, 0, 50, Math.PI)
+  }, undefined, (error) => {
+    console.error('Error loading blocks:', error)
+  })
 }
 
 function createVehicle() {
@@ -454,6 +689,11 @@ function updateVehicle() {
   const lookAtTarget = chassisPos.clone()
   lookAtTarget.y += 1
   camera.lookAt(lookAtTarget)
+
+  // Update coordinates display
+  if (coordsDisplay) {
+    coordsDisplay.textContent = `X: ${chassisPos.x.toFixed(1)}\nY: ${chassisPos.y.toFixed(1)}\nZ: ${chassisPos.z.toFixed(1)}`
+  }
 }
 
 function onWindowResize() {
