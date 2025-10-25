@@ -1,5 +1,6 @@
 import './style.css'
 import * as THREE from 'three'
+import { GUI } from 'lil-gui'
 
 let scene, camera, renderer
 let physicsWorld
@@ -7,26 +8,34 @@ let vehicle, vehicleChassis
 let wheelMeshes = []
 let keyStates = {}
 let Ammo
+let gui
 
-const GRAVITY = -20
-const MASS = 800
-const WHEEL_RADIUS = 0.4
-const WHEEL_WIDTH = 0.3
-const WHEEL_HALF_TRACK = 1.2
-const WHEEL_AXIS_FRONT_POSITION = 1.5
-const WHEEL_AXIS_REAR_POSITION = -1.5
-const SUSPENSION_STIFFNESS = 20
-const SUSPENSION_DAMPING = 2.3
-const SUSPENSION_COMPRESSION = 4.4
-const SUSPENSION_REST_LENGTH = 0.6
-const MAX_SUSPENSION_TRAVEL = 0.3
-const FRICTION_SLIP = 3
-const ROLL_INFLUENCE = 0.1
-const MAX_ENGINE_FORCE = 2000
-const MAX_BRAKE_FORCE = 100
-const MAX_STEER_VALUE = 0.5
-let cameraDistance = 8
-let cameraHeight = 3
+// Physics parameters (now mutable for GUI)
+const params = {
+  gravity: -20,
+  mass: 800,
+  wheelRadius: 0.4,
+  wheelWidth: 0.3,
+  wheelHalfTrack: 1.2,
+  wheelAxisFrontPosition: 1.5,
+  wheelAxisRearPosition: -1.5,
+  suspensionStiffness: 20,
+  suspensionDamping: 2.3,
+  suspensionCompression: 4.4,
+  suspensionRestLength: 0.6,
+  maxSuspensionTravel: 0.3,
+  frictionSlip: 3,
+  rollInfluence: 0.1,
+  maxEngineForce: 2000,
+  maxBrakeForce: 50,
+  maxSteerValue: 0.5,
+  airBrakeTorque: 5,
+  cameraDistance: 8,
+  cameraHeight: 3,
+  centerOfMassX: 0,
+  centerOfMassY: -0.2,
+  centerOfMassZ: -0.5
+}
 
 function startGame() {
   if (typeof window.Ammo !== 'undefined') {
@@ -63,7 +72,61 @@ function init() {
   createRamps()
   createVehicle()
   setupControls()
+  setupGUI()
   window.addEventListener('resize', onWindowResize)
+}
+
+function setupGUI() {
+  gui = new GUI()
+  gui.title('Physics Debug')
+
+  const vehicleFolder = gui.addFolder('Vehicle')
+  vehicleFolder.add(params, 'mass', 100, 2000).name('Mass').onChange(() => {
+    // Mass change requires recreation
+  })
+  vehicleFolder.add(params, 'maxEngineForce', 500, 5000).name('Engine Force')
+  vehicleFolder.add(params, 'maxBrakeForce', 10, 200).name('Brake Force')
+  vehicleFolder.add(params, 'maxSteerValue', 0.1, 1).name('Steer Value')
+  vehicleFolder.add(params, 'airBrakeTorque', 0, 20).name('Air Brake Torque')
+
+  const comFolder = gui.addFolder('Center of Mass')
+  comFolder.add(params, 'centerOfMassX', -2, 2).name('X Offset')
+  comFolder.add(params, 'centerOfMassY', -2, 2).name('Y Offset')
+  comFolder.add(params, 'centerOfMassZ', -2, 2).name('Z Offset')
+
+  const suspensionFolder = gui.addFolder('Suspension')
+  suspensionFolder.add(params, 'suspensionStiffness', 5, 50).name('Stiffness').onChange(updateSuspension)
+  suspensionFolder.add(params, 'suspensionDamping', 0.5, 10).name('Damping').onChange(updateSuspension)
+  suspensionFolder.add(params, 'suspensionCompression', 1, 10).name('Compression').onChange(updateSuspension)
+  suspensionFolder.add(params, 'suspensionRestLength', 0.1, 1).name('Rest Length').onChange(updateSuspension)
+  suspensionFolder.add(params, 'maxSuspensionTravel', 0.1, 1).name('Max Travel').onChange(updateSuspension)
+
+  const wheelFolder = gui.addFolder('Wheels')
+  wheelFolder.add(params, 'frictionSlip', 0.5, 10).name('Friction Slip').onChange(updateSuspension)
+  wheelFolder.add(params, 'rollInfluence', 0, 1).name('Roll Influence').onChange(updateSuspension)
+
+  const cameraFolder = gui.addFolder('Camera')
+  cameraFolder.add(params, 'cameraDistance', 2, 20).name('Distance')
+  cameraFolder.add(params, 'cameraHeight', 1, 10).name('Height')
+
+  const worldFolder = gui.addFolder('World')
+  worldFolder.add(params, 'gravity', -50, 0).name('Gravity').onChange(() => {
+    physicsWorld.setGravity(new Ammo.btVector3(0, params.gravity, 0))
+  })
+
+  gui.add({ reset: resetVehicle }, 'reset').name('Reset Vehicle (R)')
+}
+
+function updateSuspension() {
+  for (let i = 0; i < 4; i++) {
+    const wheelInfo = vehicle.getWheelInfo(i)
+    wheelInfo.set_m_suspensionStiffness(params.suspensionStiffness)
+    wheelInfo.set_m_wheelsDampingRelaxation(params.suspensionDamping)
+    wheelInfo.set_m_wheelsDampingCompression(params.suspensionCompression)
+    wheelInfo.set_m_frictionSlip(params.frictionSlip)
+    wheelInfo.set_m_rollInfluence(params.rollInfluence)
+    wheelInfo.set_m_maxSuspensionTravelCm(params.maxSuspensionTravel * 100)
+  }
 }
 
 function setupPhysicsWorld() {
@@ -72,7 +135,7 @@ function setupPhysicsWorld() {
   const broadphase = new Ammo.btDbvtBroadphase()
   const solver = new Ammo.btSequentialImpulseConstraintSolver()
   physicsWorld = new Ammo.btDiscreteDynamicsWorld(dispatcher, broadphase, solver, collisionConfiguration)
-  physicsWorld.setGravity(new Ammo.btVector3(0, GRAVITY, 0))
+  physicsWorld.setGravity(new Ammo.btVector3(0, params.gravity, 0))
 }
 
 function setupScene() {
@@ -131,38 +194,65 @@ function createGround() {
   }
 }
 
-function createRamp(x, z, rotation, width, length, height) {
-  const angle = Math.atan(height / length)
-  const rampGeometry = new THREE.BoxGeometry(width, 0.5, length)
+function createCurvedRamp(x, z, rotation, width, length, maxHeight, segments = 10) {
   const rampMaterial = new THREE.MeshLambertMaterial({ color: 0x666666, flatShading: true })
-  const rampMesh = new THREE.Mesh(rampGeometry, rampMaterial)
-  rampMesh.position.set(x, height / 2, z)
-  rampMesh.rotation.set(angle, rotation, 0)
-  rampMesh.castShadow = true
-  rampMesh.receiveShadow = true
-  scene.add(rampMesh)
 
-  const rampShape = new Ammo.btBoxShape(new Ammo.btVector3(width / 2, 0.25, length / 2))
-  const rampTransform = new Ammo.btTransform()
-  rampTransform.setIdentity()
-  rampTransform.setOrigin(new Ammo.btVector3(x, height / 2, z))
+  // Create curved ramp using multiple segments
+  const segmentLength = length / segments
 
-  const threeQuat = new THREE.Quaternion()
-  threeQuat.setFromEuler(new THREE.Euler(angle, rotation, 0, 'XYZ'))
-  const quat = new Ammo.btQuaternion(threeQuat.x, threeQuat.y, threeQuat.z, threeQuat.w)
-  rampTransform.setRotation(quat)
+  for (let i = 0; i < segments; i++) {
+    const progress = i / segments
+    const nextProgress = (i + 1) / segments
 
-  const motionState = new Ammo.btDefaultMotionState(rampTransform)
-  const rbInfo = new Ammo.btRigidBodyConstructionInfo(0, motionState, rampShape, new Ammo.btVector3(0, 0, 0))
-  const rampBody = new Ammo.btRigidBody(rbInfo)
-  rampBody.setFriction(0.8)
-  physicsWorld.addRigidBody(rampBody)
+    // Quadratic curve for smooth ramp
+    const currentHeight = maxHeight * progress * progress
+    const nextHeight = maxHeight * nextProgress * nextProgress
+    const avgHeight = (currentHeight + nextHeight) / 2
+    const angle = -Math.atan((nextHeight - currentHeight) / segmentLength)
+
+    const segmentGeometry = new THREE.BoxGeometry(width, 0.5, segmentLength)
+    const segmentMesh = new THREE.Mesh(segmentGeometry, rampMaterial)
+
+    // Position relative to ramp start
+    const localZ = (progress * length) + segmentLength / 2 - length / 2
+
+    // Apply rotation and positioning
+    const cos = Math.cos(rotation)
+    const sin = Math.sin(rotation)
+    const worldX = x + localZ * sin
+    const worldZ = z + localZ * cos
+
+    segmentMesh.position.set(worldX, avgHeight, worldZ)
+    segmentMesh.rotation.set(angle, rotation, 0)
+    segmentMesh.castShadow = true
+    segmentMesh.receiveShadow = true
+    scene.add(segmentMesh)
+
+    // Physics shape for segment
+    const segmentShape = new Ammo.btBoxShape(new Ammo.btVector3(width / 2, 0.25, segmentLength / 2))
+    const segmentTransform = new Ammo.btTransform()
+    segmentTransform.setIdentity()
+    segmentTransform.setOrigin(new Ammo.btVector3(worldX, avgHeight, worldZ))
+
+    const threeQuat = new THREE.Quaternion()
+    threeQuat.setFromEuler(new THREE.Euler(angle, rotation, 0, 'XYZ'))
+    const quat = new Ammo.btQuaternion(threeQuat.x, threeQuat.y, threeQuat.z, threeQuat.w)
+    segmentTransform.setRotation(quat)
+
+    const motionState = new Ammo.btDefaultMotionState(segmentTransform)
+    const rbInfo = new Ammo.btRigidBodyConstructionInfo(0, motionState, segmentShape, new Ammo.btVector3(0, 0, 0))
+    const segmentBody = new Ammo.btRigidBody(rbInfo)
+    segmentBody.setFriction(0.8)
+    physicsWorld.addRigidBody(segmentBody)
+  }
 }
 
 function createRamps() {
-  createRamp(30, -20, 0, 15, 20, 4)
-  createRamp(-40, 30, Math.PI / 2, 15, 20, 5)
-  createRamp(50, 50, -Math.PI / 4, 12, 18, 3)
+  createCurvedRamp(30, -20, 0, 15, 25, 6)
+  createCurvedRamp(-50, 40, Math.PI / 2, 15, 30, 8)
+  createCurvedRamp(60, 60, -Math.PI / 4, 12, 20, 5)
+  createCurvedRamp(-30, -50, Math.PI / 3, 18, 28, 7)
+  createCurvedRamp(70, -60, -Math.PI / 6, 14, 22, 6)
 }
 
 function createVehicle() {
@@ -177,11 +267,23 @@ function createVehicle() {
   chassisTransform.setIdentity()
   chassisTransform.setOrigin(new Ammo.btVector3(0, 2, 0))
   const localInertia = new Ammo.btVector3(0, 0, 0)
-  chassisShape.calculateLocalInertia(MASS, localInertia)
+  chassisShape.calculateLocalInertia(params.mass, localInertia)
   const motionState = new Ammo.btDefaultMotionState(chassisTransform)
-  const rbInfo = new Ammo.btRigidBodyConstructionInfo(MASS, motionState, chassisShape, localInertia)
+  const rbInfo = new Ammo.btRigidBodyConstructionInfo(params.mass, motionState, chassisShape, localInertia)
   const chassisBody = new Ammo.btRigidBody(rbInfo)
   chassisBody.setActivationState(4)
+
+  // Shift center of mass backward and down to reduce front-heavy behavior
+  const centerOfMassOffset = new Ammo.btVector3(params.centerOfMassX, params.centerOfMassY, params.centerOfMassZ)
+  chassisBody.setCenterOfMassTransform(chassisTransform)
+  const currentTransform = chassisBody.getCenterOfMassTransform()
+  const currentOrigin = currentTransform.getOrigin()
+  currentTransform.setOrigin(new Ammo.btVector3(
+    currentOrigin.x() + centerOfMassOffset.x(),
+    currentOrigin.y() + centerOfMassOffset.y(),
+    currentOrigin.z() + centerOfMassOffset.z()
+  ))
+
   physicsWorld.addRigidBody(chassisBody)
   const tuning = new Ammo.btVehicleTuning()
   const rayCaster = new Ammo.btDefaultVehicleRaycaster(physicsWorld)
@@ -191,19 +293,19 @@ function createVehicle() {
   const wheelDirectionCS0 = new Ammo.btVector3(0, -1, 0)
   const wheelAxleCS = new Ammo.btVector3(-1, 0, 0)
   function addWheel(isFront, x, z) {
-    const wheelInfo = vehicle.addWheel(new Ammo.btVector3(x, 0, z), wheelDirectionCS0, wheelAxleCS, SUSPENSION_REST_LENGTH, WHEEL_RADIUS, tuning, isFront)
-    wheelInfo.set_m_suspensionStiffness(SUSPENSION_STIFFNESS)
-    wheelInfo.set_m_wheelsDampingRelaxation(SUSPENSION_DAMPING)
-    wheelInfo.set_m_wheelsDampingCompression(SUSPENSION_COMPRESSION)
-    wheelInfo.set_m_frictionSlip(FRICTION_SLIP)
-    wheelInfo.set_m_rollInfluence(ROLL_INFLUENCE)
-    wheelInfo.set_m_maxSuspensionTravelCm(MAX_SUSPENSION_TRAVEL * 100)
+    const wheelInfo = vehicle.addWheel(new Ammo.btVector3(x, 0, z), wheelDirectionCS0, wheelAxleCS, params.suspensionRestLength, params.wheelRadius, tuning, isFront)
+    wheelInfo.set_m_suspensionStiffness(params.suspensionStiffness)
+    wheelInfo.set_m_wheelsDampingRelaxation(params.suspensionDamping)
+    wheelInfo.set_m_wheelsDampingCompression(params.suspensionCompression)
+    wheelInfo.set_m_frictionSlip(params.frictionSlip)
+    wheelInfo.set_m_rollInfluence(params.rollInfluence)
+    wheelInfo.set_m_maxSuspensionTravelCm(params.maxSuspensionTravel * 100)
   }
-  addWheel(true, -WHEEL_HALF_TRACK, WHEEL_AXIS_FRONT_POSITION)
-  addWheel(true, WHEEL_HALF_TRACK, WHEEL_AXIS_FRONT_POSITION)
-  addWheel(false, -WHEEL_HALF_TRACK, WHEEL_AXIS_REAR_POSITION)
-  addWheel(false, WHEEL_HALF_TRACK, WHEEL_AXIS_REAR_POSITION)
-  const wheelGeometry = new THREE.CylinderGeometry(WHEEL_RADIUS, WHEEL_RADIUS, WHEEL_WIDTH, 16)
+  addWheel(true, -params.wheelHalfTrack, params.wheelAxisFrontPosition)
+  addWheel(true, params.wheelHalfTrack, params.wheelAxisFrontPosition)
+  addWheel(false, -params.wheelHalfTrack, params.wheelAxisRearPosition)
+  addWheel(false, params.wheelHalfTrack, params.wheelAxisRearPosition)
+  const wheelGeometry = new THREE.CylinderGeometry(params.wheelRadius, params.wheelRadius, params.wheelWidth, 16)
   wheelGeometry.rotateZ(Math.PI / 2)
   const wheelMaterial = new THREE.MeshLambertMaterial({ color: 0x222222, flatShading: true })
   for (let i = 0; i < 4; i++) {
@@ -214,9 +316,25 @@ function createVehicle() {
   }
 }
 
+function resetVehicle() {
+  const chassisBody = vehicle.getRigidBody()
+  const resetTransform = new Ammo.btTransform()
+  resetTransform.setIdentity()
+  resetTransform.setOrigin(new Ammo.btVector3(0, 3, 0))
+  resetTransform.setRotation(new Ammo.btQuaternion(0, 0, 0, 1))
+
+  chassisBody.setWorldTransform(resetTransform)
+  chassisBody.setLinearVelocity(new Ammo.btVector3(0, 0, 0))
+  chassisBody.setAngularVelocity(new Ammo.btVector3(0, 0, 0))
+  chassisBody.activate()
+}
+
 function setupControls() {
   document.addEventListener('keydown', (e) => {
     keyStates[e.key] = true
+    if (e.key === 'r' || e.key === 'R') {
+      resetVehicle()
+    }
   })
   document.addEventListener('keyup', (e) => {
     keyStates[e.key] = false
@@ -245,26 +363,64 @@ function updateVehicle() {
     // Trackmania-style forward/brake
     if (forwardSpeed < -0.5) {
       // Moving backward - apply brakes
-      brakeForce = MAX_BRAKE_FORCE
+      brakeForce = params.maxBrakeForce
     } else {
       // Stopped or moving forward - accelerate forward
-      engineForce = MAX_ENGINE_FORCE
+      engineForce = params.maxEngineForce
     }
   } else if (keyStates['ArrowDown'] || keyStates[' ']) {
     // Trackmania-style brake/reverse
     if (forwardSpeed > 0.5) {
       // Moving forward - apply brakes
-      brakeForce = MAX_BRAKE_FORCE
+      brakeForce = params.maxBrakeForce
     } else {
       // Stopped or moving backward - accelerate backward
-      engineForce = -MAX_ENGINE_FORCE * 0.5
+      engineForce = -params.maxEngineForce * 0.5
     }
   }
 
   if (keyStates['ArrowLeft']) {
-    steering = MAX_STEER_VALUE
+    steering = params.maxSteerValue
   } else if (keyStates['ArrowRight']) {
-    steering = -MAX_STEER_VALUE
+    steering = -params.maxSteerValue
+  }
+
+  // Air brake controls (Trackmania-style)
+  // Check if any wheel is off the ground
+  let isAirborne = false
+  for (let i = 0; i < 4; i++) {
+    const wheelInfo = vehicle.getWheelInfo(i)
+    if (!wheelInfo.get_m_raycastInfo().get_m_isInContact()) {
+      isAirborne = true
+      break
+    }
+  }
+
+  if (isAirborne) {
+    // Apply angular damping to reduce front-heavy rotation
+    const angularVelocity = chassisBody.getAngularVelocity()
+    chassisBody.setAngularVelocity(new Ammo.btVector3(
+      angularVelocity.x() * 0.95,
+      angularVelocity.y() * 0.95,
+      angularVelocity.z() * 0.95
+    ))
+
+    // Air brake torque using arrow keys
+    if (keyStates['ArrowUp']) {
+      // Pitch nose up
+      chassisBody.applyTorque(new Ammo.btVector3(params.airBrakeTorque, 0, 0))
+    } else if (keyStates['ArrowDown']) {
+      // Pitch nose down
+      chassisBody.applyTorque(new Ammo.btVector3(-params.airBrakeTorque, 0, 0))
+    }
+
+    if (keyStates['ArrowLeft']) {
+      // Roll left
+      chassisBody.applyTorque(new Ammo.btVector3(0, 0, -params.airBrakeTorque))
+    } else if (keyStates['ArrowRight']) {
+      // Roll right
+      chassisBody.applyTorque(new Ammo.btVector3(0, 0, params.airBrakeTorque))
+    }
   }
 
   vehicle.applyEngineForce(engineForce, 2)
@@ -291,7 +447,7 @@ function updateVehicle() {
   }
   const chassisPos = vehicleChassis.position
   const chassisQuat = vehicleChassis.quaternion
-  const offset = new THREE.Vector3(0, cameraHeight, -cameraDistance)
+  const offset = new THREE.Vector3(0, params.cameraHeight, -params.cameraDistance)
   offset.applyQuaternion(chassisQuat)
   const targetPosition = new THREE.Vector3().copy(chassisPos).add(offset)
   camera.position.lerp(targetPosition, 0.1)
