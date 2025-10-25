@@ -225,20 +225,48 @@ function setupControls() {
 
 function updateVehicle() {
   if (!vehicle) return
+
+  // Get current forward/backward velocity
+  const chassisBody = vehicle.getRigidBody()
+  const velocity = chassisBody.getLinearVelocity()
+  const rotation = chassisBody.getWorldTransform().getRotation()
+
+  // Calculate forward direction and dot product to get directional speed
+  const forward = new THREE.Vector3(0, 0, 1)
+  forward.applyQuaternion(new THREE.Quaternion(rotation.x(), rotation.y(), rotation.z(), rotation.w()))
+  const velocityVec = new THREE.Vector3(velocity.x(), velocity.y(), velocity.z())
+  const forwardSpeed = velocityVec.dot(forward)
+
   let engineForce = 0
   let brakeForce = 0
   let steering = 0
+
   if (keyStates['ArrowUp']) {
-    engineForce = MAX_ENGINE_FORCE
+    // Trackmania-style forward/brake
+    if (forwardSpeed < -0.5) {
+      // Moving backward - apply brakes
+      brakeForce = MAX_BRAKE_FORCE
+    } else {
+      // Stopped or moving forward - accelerate forward
+      engineForce = MAX_ENGINE_FORCE
+    }
   } else if (keyStates['ArrowDown'] || keyStates[' ']) {
-    engineForce = -MAX_ENGINE_FORCE * 0.5
-    brakeForce = MAX_BRAKE_FORCE / 2
+    // Trackmania-style brake/reverse
+    if (forwardSpeed > 0.5) {
+      // Moving forward - apply brakes
+      brakeForce = MAX_BRAKE_FORCE
+    } else {
+      // Stopped or moving backward - accelerate backward
+      engineForce = -MAX_ENGINE_FORCE * 0.5
+    }
   }
+
   if (keyStates['ArrowLeft']) {
     steering = MAX_STEER_VALUE
   } else if (keyStates['ArrowRight']) {
     steering = -MAX_STEER_VALUE
   }
+
   vehicle.applyEngineForce(engineForce, 2)
   vehicle.applyEngineForce(engineForce, 3)
   vehicle.setBrake(brakeForce, 0)
@@ -248,12 +276,11 @@ function updateVehicle() {
   vehicle.setSteeringValue(steering, 0)
   vehicle.setSteeringValue(steering, 1)
 
-  const chassisBody = vehicle.getRigidBody()
   const transform = chassisBody.getWorldTransform()
   const origin = transform.getOrigin()
-  const rotation = transform.getRotation()
+  const chassisRotation = transform.getRotation()
   vehicleChassis.position.set(origin.x(), origin.y(), origin.z())
-  vehicleChassis.quaternion.set(rotation.x(), rotation.y(), rotation.z(), rotation.w())
+  vehicleChassis.quaternion.set(chassisRotation.x(), chassisRotation.y(), chassisRotation.z(), chassisRotation.w())
   for (let i = 0; i < 4; i++) {
     vehicle.updateWheelTransform(i, true)
     const wheelTransform = vehicle.getWheelTransformWS(i)
