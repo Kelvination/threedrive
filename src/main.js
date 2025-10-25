@@ -60,6 +60,7 @@ function init() {
   setupPhysicsWorld()
   setupScene()
   createGround()
+  createRamps()
   createVehicle()
   setupControls()
   window.addEventListener('resize', onWindowResize)
@@ -100,23 +101,68 @@ function setupScene() {
 }
 
 function createGround() {
-  const groundGeometry = new THREE.PlaneGeometry(200, 200)
+  const groundGeometry = new THREE.PlaneGeometry(2000, 2000)
   const groundMaterial = new THREE.MeshLambertMaterial({ color: 0x4a4a4a, flatShading: true })
   const groundMesh = new THREE.Mesh(groundGeometry, groundMaterial)
   groundMesh.rotation.x = -Math.PI / 2
   groundMesh.receiveShadow = true
   scene.add(groundMesh)
-  const gridHelper = new THREE.GridHelper(200, 40, 0x666666, 0x555555)
+  const gridHelper = new THREE.GridHelper(2000, 100, 0x666666, 0x555555)
   scene.add(gridHelper)
-  const groundShape = new Ammo.btBoxShape(new Ammo.btVector3(100, 0.5, 100))
-  const groundTransform = new Ammo.btTransform()
-  groundTransform.setIdentity()
-  groundTransform.setOrigin(new Ammo.btVector3(0, -0.5, 0))
-  const motionState = new Ammo.btDefaultMotionState(groundTransform)
-  const rbInfo = new Ammo.btRigidBodyConstructionInfo(0, motionState, groundShape, new Ammo.btVector3(0, 0, 0))
-  const groundBody = new Ammo.btRigidBody(rbInfo)
-  groundBody.setFriction(0.8)
-  physicsWorld.addRigidBody(groundBody)
+
+  // Create a tiled ground using multiple smaller physics shapes
+  // This prevents precision issues with large collision shapes
+  const tileSize = 200
+  const numTiles = 10 // 10x10 = 2000x2000 total
+  const halfTiles = numTiles / 2
+
+  for (let x = -halfTiles; x < halfTiles; x++) {
+    for (let z = -halfTiles; z < halfTiles; z++) {
+      const groundShape = new Ammo.btBoxShape(new Ammo.btVector3(tileSize / 2, 0.5, tileSize / 2))
+      const groundTransform = new Ammo.btTransform()
+      groundTransform.setIdentity()
+      groundTransform.setOrigin(new Ammo.btVector3(x * tileSize + tileSize / 2, -0.5, z * tileSize + tileSize / 2))
+      const motionState = new Ammo.btDefaultMotionState(groundTransform)
+      const rbInfo = new Ammo.btRigidBodyConstructionInfo(0, motionState, groundShape, new Ammo.btVector3(0, 0, 0))
+      const groundBody = new Ammo.btRigidBody(rbInfo)
+      groundBody.setFriction(0.8)
+      physicsWorld.addRigidBody(groundBody)
+    }
+  }
+}
+
+function createRamp(x, z, rotation, width, length, height) {
+  const angle = Math.atan(height / length)
+  const rampGeometry = new THREE.BoxGeometry(width, 0.5, length)
+  const rampMaterial = new THREE.MeshLambertMaterial({ color: 0x666666, flatShading: true })
+  const rampMesh = new THREE.Mesh(rampGeometry, rampMaterial)
+  rampMesh.position.set(x, height / 2, z)
+  rampMesh.rotation.set(angle, rotation, 0)
+  rampMesh.castShadow = true
+  rampMesh.receiveShadow = true
+  scene.add(rampMesh)
+
+  const rampShape = new Ammo.btBoxShape(new Ammo.btVector3(width / 2, 0.25, length / 2))
+  const rampTransform = new Ammo.btTransform()
+  rampTransform.setIdentity()
+  rampTransform.setOrigin(new Ammo.btVector3(x, height / 2, z))
+
+  const threeQuat = new THREE.Quaternion()
+  threeQuat.setFromEuler(new THREE.Euler(angle, rotation, 0, 'XYZ'))
+  const quat = new Ammo.btQuaternion(threeQuat.x, threeQuat.y, threeQuat.z, threeQuat.w)
+  rampTransform.setRotation(quat)
+
+  const motionState = new Ammo.btDefaultMotionState(rampTransform)
+  const rbInfo = new Ammo.btRigidBodyConstructionInfo(0, motionState, rampShape, new Ammo.btVector3(0, 0, 0))
+  const rampBody = new Ammo.btRigidBody(rbInfo)
+  rampBody.setFriction(0.8)
+  physicsWorld.addRigidBody(rampBody)
+}
+
+function createRamps() {
+  createRamp(30, -20, 0, 15, 20, 4)
+  createRamp(-40, 30, Math.PI / 2, 15, 20, 5)
+  createRamp(50, 50, -Math.PI / 4, 12, 18, 3)
 }
 
 function createVehicle() {
