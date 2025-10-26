@@ -1,0 +1,199 @@
+{
+    "name": "one_at_a_time",
+    "author": "Anonymous",
+    "environment": {
+      "id": 0,
+      "name": "Summer",
+      "sun_dir": 28
+    },
+    "min": {
+      "x": 0,
+      "y": 0,
+      "z": -4
+    },
+    "data_bytes": 21,
+    "parts": [
+      {
+        "id": 5,
+        "name": "Start",
+        "amount": 1,
+        "blocks": [
+          {
+            "x": 0,
+            "y": 0,
+            "z": 0,
+            "rotation": 0,
+            "dir": {
+              "id": 0,
+              "name": "YPos"
+            },
+            "color": 0,
+            "cp_order": null,
+            "start_order": 0
+          }
+        ]
+      },
+      {
+        "id": 0,
+        "name": "Part 0",
+        "amount": 1,
+        "blocks": [
+          {
+            "x": 0,
+            "y": 0,
+            "z": 4,
+            "rotation": 0,
+            "dir": {
+              "id": 0,
+              "name": "YPos"
+            },
+            "color": 0,
+            "cp_order": null,
+            "start_order": null
+          }
+        ]
+      },
+      {
+        "id": 36,
+        "name": "Part 36",
+        "amount": 1,
+        "blocks": [
+          {
+            "x": 0,
+            "y": 0,
+            "z": 12,
+            "rotation": 0,
+            "dir": {
+              "id": 0,
+              "name": "YPos"
+            },
+            "color": 0,
+            "cp_order": null,
+            "start_order": null
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "name": "Part 7",
+        "amount": 1,
+        "blocks": [
+          {
+            "x": 0,
+            "y": 0,
+            "z": 16,
+            "rotation": 0,
+            "dir": {
+              "id": 0,
+              "name": "YPos"
+            },
+            "color": 0,
+            "cp_order": null,
+            "start_order": null
+          }
+        ]
+      },
+      {
+        "id": 25,
+        "name": "Part 25",
+        "amount": 1,
+        "blocks": [
+          {
+            "x": 0,
+            "y": 0,
+            "z": 20,
+            "rotation": 0,
+            "dir": {
+              "id": 0,
+              "name": "YPos"
+            },
+            "color": 0,
+            "cp_order": null,
+            "start_order": null
+          }
+        ]
+      },
+      {
+        "id": 29,
+        "name": "Part 29",
+        "amount": 1,
+        "blocks": [
+          {
+            "x": 0,
+            "y": 0,
+            "z": 24,
+            "rotation": 0,
+            "dir": {
+              "id": 0,
+              "name": "YPos"
+            },
+            "color": 0,
+            "cp_order": null,
+            "start_order": null
+          }
+        ]
+      },
+      {
+        "id": 30,
+        "name": "Part 30",
+        "amount": 1,
+        "blocks": [
+          {
+            "x": 0,
+            "y": 0,
+            "z": 28,
+            "rotation": 0,
+            "dir": {
+              "id": 0,
+              "name": "YPos"
+            },
+            "color": 0,
+            "cp_order": null,
+            "start_order": null
+          }
+        ]
+      },
+      {
+        "id": 19,
+        "name": "Part 19",
+        "amount": 1,
+        "blocks": [
+          {
+            "x": 0,
+            "y": 0,
+            "z": 32,
+            "rotation": 0,
+            "dir": {
+              "id": 0,
+              "name": "YPos"
+            },
+            "color": 0,
+            "cp_order": null,
+            "start_order": null
+          }
+        ]
+      },
+      {
+        "id": 58,
+        "name": "Part 58",
+        "amount": 1,
+        "blocks": [
+          {
+            "x": 0,
+            "y": 0,
+            "z": 36,
+            "rotation": 0,
+            "dir": {
+              "id": 0,
+              "name": "YPos"
+            },
+            "color": 0,
+            "cp_order": null,
+            "start_order": null
+          }
+        ]
+      }
+    ],
+    "parts_count": 9
+  }
+  

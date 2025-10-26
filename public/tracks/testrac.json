@@ -1,0 +1,171 @@
+{
+    "name": "smalltest1",
+    "author": "Anonymous",
+    "environment": {
+      "id": 0,
+      "name": "Summer",
+      "sun_dir": 28
+    },
+    "min": {
+      "x": -8,
+      "y": 0,
+      "z": -12
+    },
+    "data_bytes": 21,
+    "parts": [
+      {
+        "id": 5,
+        "name": "Start",
+        "amount": 1,
+        "blocks": [
+          {
+            "x": 8,
+            "y": 0,
+            "z": 12,
+            "rotation": 0,
+            "dir": {
+              "id": 0,
+              "name": "YPos"
+            },
+            "color": 0,
+            "cp_order": null,
+            "start_order": 0
+          }
+        ]
+      },
+      {
+        "id": 36,
+        "name": "Part 36",
+        "amount": 3,
+        "blocks": [
+          {
+            "x": 8,
+            "y": 0,
+            "z": 16,
+            "rotation": 2,
+            "dir": {
+              "id": 0,
+              "name": "YPos"
+            },
+            "color": 0,
+            "cp_order": null,
+            "start_order": null
+          },
+          {
+            "x": 0,
+            "y": 0,
+            "z": 4,
+            "rotation": 0,
+            "dir": {
+              "id": 0,
+              "name": "YPos"
+            },
+            "color": 0,
+            "cp_order": null,
+            "start_order": null
+          },
+          {
+            "x": 8,
+            "y": 0,
+            "z": 0,
+            "rotation": 3,
+            "dir": {
+              "id": 0,
+              "name": "YPos"
+            },
+            "color": 0,
+            "cp_order": null,
+            "start_order": null
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "name": "Part 7",
+        "amount": 1,
+        "blocks": [
+          {
+            "x": 0,
+            "y": 0,
+            "z": 20,
+            "rotation": 2,
+            "dir": {
+              "id": 0,
+              "name": "YPos"
+            },
+            "color": 0,
+            "cp_order": null,
+            "start_order": null
+          }
+        ]
+      },
+      {
+        "id": 0,
+        "name": "Part 0",
+        "amount": 3,
+        "blocks": [
+          {
+            "x": 0,
+            "y": 0,
+            "z": 16,
+            "rotation": 2,
+            "dir": {
+              "id": 0,
+              "name": "YPos"
+            },
+            "color": 0,
+            "cp_order": null,
+            "start_order": null
+          },
+          {
+            "x": 0,
+            "y": 0,
+            "z": 12,
+            "rotation": 2,
+            "dir": {
+              "id": 0,
+              "name": "YPos"
+            },
+            "color": 0,
+            "cp_order": null,
+            "start_order": null
+          },
+          {
+            "x": 0,
+            "y": 0,
+            "z": 8,
+            "rotation": 2,
+            "dir": {
+              "id": 0,
+              "name": "YPos"
+            },
+            "color": 0,
+            "cp_order": null,
+            "start_order": null
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "name": "Part 6",
+        "amount": 1,
+        "blocks": [
+          {
+            "x": 12,
+            "y": 0,
+            "z": 8,
+            "rotation": 2,
+            "dir": {
+              "id": 0,
+              "name": "YPos"
+            },
+            "color": 0,
+            "cp_order": null,
+            "start_order": null
+          }
+        ]
+      }
+    ],
+    "parts_count": 5
+  }
+  

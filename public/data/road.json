@@ -1,0 +1,55 @@
+{
+  "examples/models/road.glb": {
+    "nodes": [
+      "Finish",
+      "IntersectionCross",
+      "IntersectionT",
+      "Slope",
+      "SlopeDown",
+      "SlopeDownLong",
+      "SlopeUp",
+      "SlopeUpLong",
+      "Start",
+      "Straight",
+      "TurnLong",
+      "TurnSharp",
+      "TurnShort",
+      "TurnS",
+      "Checkpoint",
+      "TurnLong2",
+      "TurnLong3",
+      "SlopeUpVertical"
+    ],
+    "meshes": [
+      "Finish",
+      "IntersectionCross",
+      "IntersectionT",
+      "Slope",
+      "SlopeDown",
+      "SlopeDownLong",
+      "SlopeDown",
+      "SlopeUpLong",
+      "Start",
+      "Straight",
+      "Base",
+      "TurnSharp",
+      "Base",
+      "Base",
+      "Checkpoint",
+      "Base",
+      "Base",
+      "Base"
+    ],
+    "materials": [
+      "Road",
+      "RoadEdgeRed",
+      "RoadBarrier",
+      "RoadEdgeWhite",
+      "FinishWhite",
+      "FinishBlack",
+      "Finish",
+      "StartLine",
+      "Checkpoint"
+    ]
+  }
+}

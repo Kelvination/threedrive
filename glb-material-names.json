@@ -1,0 +1,56 @@
+{
+  "blocks.glb": [
+    "BlockSurface"
+  ],
+  "pillar.glb": [
+    "Pillar",
+    "PillarEdge"
+  ],
+  "planes.glb": [
+    "Road",
+    "RoadBarrier",
+    "Checkpoint",
+    "FinishWhite",
+    "FinishBlack",
+    "Finish",
+    "PlaneWall",
+    "PlaneWallDetail",
+    "StartLine"
+  ],
+  "road_wide.glb": [
+    "Road",
+    "RoadEdgeRed",
+    "RoadBarrier",
+    "RoadEdgeWhite",
+    "Checkpoint",
+    "FinishWhite",
+    "FinishBlack",
+    "Finish",
+    "StartLine"
+  ],
+  "road.glb": [
+    "Road",
+    "RoadEdgeRed",
+    "RoadBarrier",
+    "RoadEdgeWhite",
+    "FinishWhite",
+    "FinishBlack",
+    "Finish",
+    "StartLine",
+    "Checkpoint"
+  ],
+  "signs.glb": [
+    "WallTrack",
+    "WallTrackBottom",
+    "SignRed",
+    "SignBlack",
+    "WallTrackSides",
+    "SignYellow"
+  ],
+  "wall_track.glb": [
+    "WallTrack",
+    "WallTrackBottom",
+    "WallTrackSides",
+    "Road"
+  ]
+}

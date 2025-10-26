@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { GUI } from 'lil-gui'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
+import { parseTrackCode } from './trackDecoder.js'
 
 let scene, camera, renderer
 let physicsWorld
@@ -12,6 +13,14 @@ let keyStates = {}
 let Ammo
 let gui
 let coordsDisplay
+let loadedGLBs = {}  // Store all loaded GLB files
+let modelMap = null  // Store the model_map.json data
+let placeBlockFunc = null
+let shapeCache = {}  // Cache physics shapes by block ID to reuse them
+
+// Performance monitoring
+let lastTime = performance.now()
+let frameCount = 0
 
 // Physics parameters (now mutable for GUI)
 const params = {
@@ -166,20 +175,13 @@ function setupScene() {
   camera.position.set(0, 5, 10)
   renderer = new THREE.WebGLRenderer({ antialias: true })
   renderer.setSize(window.innerWidth, window.innerHeight)
-  renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.enabled = false // Disable shadows completely for performance
   document.querySelector('#app').appendChild(renderer.domElement)
   const ambientLight = new THREE.AmbientLight(0xffffff, 0.6)
   scene.add(ambientLight)
   const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8)
   directionalLight.position.set(50, 100, 50)
-  directionalLight.castShadow = true
-  directionalLight.shadow.mapSize.width = 2048
-  directionalLight.shadow.mapSize.height = 2048
-  directionalLight.shadow.camera.left = -100
-  directionalLight.shadow.camera.right = 100
-  directionalLight.shadow.camera.top = 100
-  directionalLight.shadow.camera.bottom = -100
+  directionalLight.castShadow = false // Shadows disabled for performance
   scene.add(directionalLight)
 }
 
@@ -188,7 +190,7 @@ function createGround() {
   const groundMaterial = new THREE.MeshLambertMaterial({ color: 0x4a4a4a, flatShading: true })
   const groundMesh = new THREE.Mesh(groundGeometry, groundMaterial)
   groundMesh.rotation.x = -Math.PI / 2
-  groundMesh.receiveShadow = true
+  groundMesh.receiveShadow = false // Shadows disabled
   scene.add(groundMesh)
   const gridHelper = new THREE.GridHelper(2000, 100, 0x666666, 0x555555)
   scene.add(gridHelper)
@@ -352,140 +354,253 @@ function createRamps() {
   createCurvedRamp(70, -60, -Math.PI / 6, 14, 22, 6)
 }
 
-function loadBlocks() {
-  const loader = new GLTFLoader()
+async function loadModelMap() {
+  try {
+    const response = await fetch('/model_map.json')
+    modelMap = await response.json()
+    console.log('Model map loaded:', modelMap.trackParts.length, 'track parts')
+    return modelMap
+  } catch (error) {
+    console.error('Failed to load model_map.json:', error)
+    return null
+  }
+}
 
-  // Setup DRACOLoader for compressed geometry
+async function loadAllGLBs() {
+  if (!modelMap) {
+    await loadModelMap()
+  }
+
+  const loader = new GLTFLoader()
   const dracoLoader = new DRACOLoader()
   dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/')
   loader.setDRACOLoader(dracoLoader)
 
-  loader.load('/block-viewer/public/blocks.glb', (gltf) => {
-    console.log('All blocks in GLB:', gltf.scene.children.map(child => child.name))
+  const glbFiles = modelMap.glbFiles
+  const loadPromises = []
 
-    // Helper function to place any block type
-    const placeBlock = (blockName, x, y, z, rotationY = 0) => {
-      // Find the block node
+  for (const [key, filename] of Object.entries(glbFiles)) {
+    const promise = new Promise((resolve, reject) => {
+      loader.load(
+        `/models/${filename}`,
+        (gltf) => {
+          loadedGLBs[key] = gltf
+          console.log(`Loaded ${key}: ${filename}`)
+          resolve()
+        },
+        undefined,
+        (error) => {
+          console.error(`Error loading ${key}:`, error)
+          reject(error)
+        }
+      )
+    })
+    loadPromises.push(promise)
+  }
+
+  await Promise.all(loadPromises)
+  console.log('All GLB files loaded:', Object.keys(loadedGLBs))
+}
+
+function loadBlocks() {
+  // Load model map and all GLBs first
+  loadModelMap().then(loadAllGLBs).then(() => {
+    console.log('All models ready')
+
+    // Helper function to place any block type by ID
+    const placeBlock = (blockId, x, y, z, rotation = 0, dir = 0) => {
+      // Find block definition in model map
+      const trackPart = modelMap.trackParts.find(part => part.id === blockId)
+      if (!trackPart) {
+        console.warn(`Block ID ${blockId} not found in model map`)
+        return
+      }
+
+      // Get the first model (some blocks have multiple models like pillars)
+      const modelDef = trackPart.models[0]
+      const glbKey = modelDef.glb
+      const meshName = modelDef.mesh
+
+
+      // Get the loaded GLB
+      const gltf = loadedGLBs[glbKey]
+      if (!gltf) {
+        console.warn(`GLB ${glbKey} not loaded`)
+        return
+      }
+
+      // Scale factor: PolyTrack uses 4 units per block, GLB blocks are ~20 units
+      // So we need to scale coordinates by 5 (20/4 = 5)
+      const SCALE_FACTOR = 5
+      x *= SCALE_FACTOR
+      y *= SCALE_FACTOR
+      z *= SCALE_FACTOR
+
+      // Find the node in the GLB (nodes are the named objects in the scene hierarchy)
+      // Check for exact match or prefix match with underscore/number
       let blockNode = null
       gltf.scene.traverse((node) => {
-        if (node.name === blockName && node.type === 'Mesh') {
+        // Look for any node (Group or Mesh) with the matching name
+        // Exact match
+        if (node.name === meshName) {
+          blockNode = node
+        }
+        // Prefix match with _number (e.g., "Start" matches "Start_1")
+        else if (!blockNode && node.name.startsWith(meshName + '_')) {
           blockNode = node
         }
       })
 
       if (!blockNode) {
-        console.warn(`Block ${blockName} not found`)
+        console.warn(`Node ${meshName} not found in ${glbKey}`)
         return
       }
 
-      // Clone the block
-      const block = blockNode.clone()
+      // If we found a Group, look for the first Mesh child
+      if (blockNode.type === 'Group') {
+        let meshChild = null
+        blockNode.traverse((child) => {
+          if (!meshChild && child.type === 'Mesh') {
+            meshChild = child
+          }
+        })
+        if (meshChild) {
+          blockNode = meshChild
+        } else {
+          console.warn(`No mesh found in group ${meshName}`)
+          return
+        }
+      }
 
-      // Account for original GLB offset
-      const originalOffset = blockNode.position.clone()
+      // Clone the block but preserve its transforms from the GLB
+      const block = blockNode.clone(true)
 
-      block.position.set(
-        x + originalOffset.x,
-        y + originalOffset.y,
-        z + originalOffset.z
-      )
-      block.rotation.y = rotationY
-      block.castShadow = true
-      block.receiveShadow = true
+      // Some meshes have their geometry oriented vertically in the GLB
+      // We need to rotate them to lay flat by modifying the geometry
+      if (meshName === 'TurnShort' || meshName === 'TurnSharp' || meshName === 'TurnLong') {
+        // Clone the geometry so we don't modify the original
+        block.geometry = block.geometry.clone()
 
-      // Set material
-      block.traverse((child) => {
+        // First, lay the turn flat
+        block.geometry.rotateX(Math.PI / 2)
+        block.geometry.rotateZ(Math.PI / 2)
+
+        // Compute bounding box to find current bounds
+        block.geometry.computeBoundingBox()
+        const bbox = block.geometry.boundingBox
+
+        // For a turn piece, we want the inner corner (min X, min Z) to be at origin
+        // Translate the geometry so the minimum corner is at (0, 0, 0)
+        block.geometry.translate(-bbox.min.x, -bbox.min.y, -bbox.min.z)
+
+        // Recalculate bounding box after translation
+        block.geometry.computeBoundingBox()
+      }
+
+      // Create a parent container
+      const blockContainer = new THREE.Group()
+      blockContainer.add(block)
+
+      // Apply game rotation to the CONTAINER (world-space Y rotation)
+      let rotationY = (rotation * Math.PI / 2)
+
+      // Turn pieces need an additional rotation offset because of how we corrected their geometry
+      // After the rotateX + rotateZ, the turn's "forward" direction is rotated
+      if (meshName === 'TurnShort' || meshName === 'TurnSharp' || meshName === 'TurnLong') {
+        // Try different offsets to find the right one
+        rotationY += Math.PI / 2  // Try -90° instead of +90°
+      }
+
+      blockContainer.rotation.y = rotationY
+
+      // Position the container - add Y offset to prevent z-fighting
+      blockContainer.position.set(x, y + 0.1, z)
+
+      // DEBUG: Show the pivot point (container origin) with a red sphere for ALL blocks
+      const pivotGeometry = new THREE.SphereGeometry(1, 8, 8)
+      const pivotMaterial = new THREE.MeshBasicMaterial({ color: 0xff0000 })
+      const pivotSphere = new THREE.Mesh(pivotGeometry, pivotMaterial)
+      pivotSphere.position.copy(blockContainer.position)
+      scene.add(pivotSphere)
+
+      // Disable shadows for better performance
+      blockContainer.traverse((child) => {
         if (child.isMesh) {
-          child.castShadow = true
-          child.receiveShadow = true
-          child.material = new THREE.MeshLambertMaterial({
-            color: 0x666666,
-            flatShading: true
-          })
+          child.castShadow = false
+          child.receiveShadow = false
         }
       })
 
-      scene.add(block)
+      // Add container to scene
+      scene.add(blockContainer)
 
-      // Get bounding box
-      scene.updateMatrixWorld(true)
-      const bbox = new THREE.Box3().setFromObject(block)
+      // Calculate bounding box AFTER rotation from the container
+      const bbox = new THREE.Box3().setFromObject(blockContainer)
+      const bboxSize = new THREE.Vector3()
+      bbox.getSize(bboxSize)
+
+      // Get the CENTER of the bounding box for physics body position
       const bboxCenter = new THREE.Vector3()
       bbox.getCenter(bboxCenter)
 
-      // Create physics using convex hull from actual vertices
-      // Since the visual mesh is already rotated, the world matrix includes rotation
-      // We need to extract vertices in world space, then make them relative to center
-      const convexHullShape = new Ammo.btConvexHullShape()
+      // Create physics box using the rotated bounding box dimensions
+      const halfExtents = new Ammo.btVector3(
+        bboxSize.x / 2,
+        bboxSize.y / 2,
+        bboxSize.z / 2
+      )
+      const boxShape = new Ammo.btBoxShape(halfExtents)
 
-      let vertexCount = 0
-      block.traverse((child) => {
-        if (child.isMesh && child.geometry) {
-          const posAttr = child.geometry.attributes.position
-          if (posAttr) {
-            for (let i = 0; i < posAttr.count; i++) {
-              const vertex = new THREE.Vector3()
-              vertex.fromBufferAttribute(posAttr, i)
-
-              // Apply the child's world matrix (includes parent rotation)
-              vertex.applyMatrix4(child.matrixWorld)
-
-              // Make relative to bbox center (physics body position)
-              vertex.sub(bboxCenter)
-
-              convexHullShape.addPoint(
-                new Ammo.btVector3(vertex.x, vertex.y, vertex.z),
-                i === posAttr.count - 1
-              )
-              vertexCount++
-            }
-          }
-        }
-      })
-
-      // Physics body at bbox center with NO rotation
-      // The rotation is already baked into the vertices we extracted
+      // Create physics body at the BOUNDING BOX CENTER (not container position)
       const blockTransform = new Ammo.btTransform()
       blockTransform.setIdentity()
-      blockTransform.setOrigin(new Ammo.btVector3(bboxCenter.x, bboxCenter.y, bboxCenter.z))
+      blockTransform.setOrigin(new Ammo.btVector3(
+        bboxCenter.x,
+        bboxCenter.y,
+        bboxCenter.z
+      ))
+
+      // Apply the SAME rotation to physics body
+      const quat = new THREE.Quaternion()
+      quat.setFromEuler(blockContainer.rotation)
+      blockTransform.setRotation(new Ammo.btQuaternion(quat.x, quat.y, quat.z, quat.w))
 
       const motionState = new Ammo.btDefaultMotionState(blockTransform)
-      const rbInfo = new Ammo.btRigidBodyConstructionInfo(0, motionState, convexHullShape, new Ammo.btVector3(0, 0, 0))
+      const rbInfo = new Ammo.btRigidBodyConstructionInfo(
+        0, // mass = 0 for static objects
+        motionState,
+        boxShape,
+        new Ammo.btVector3(0, 0, 0)
+      )
       const blockBody = new Ammo.btRigidBody(rbInfo)
       blockBody.setFriction(0.8)
+      // Disable deactivation for static objects (they don't need sleeping)
+      blockBody.setActivationState(4) // DISABLE_DEACTIVATION
       physicsWorld.addRigidBody(blockBody)
 
-      console.log(`Placed ${blockName} at (${x}, ${y}, ${z}) with ${vertexCount} vertices`)
+      // DEBUG: Add visual box to show physics body
+      const debugGeometry = new THREE.BoxGeometry(bboxSize.x, bboxSize.y, bboxSize.z)
+      const debugMaterial = new THREE.MeshBasicMaterial({
+        color: 0x00ff00,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.5
+      })
+      const debugBox = new THREE.Mesh(debugGeometry, debugMaterial)
+      debugBox.position.copy(bboxCenter)
+      debugBox.rotation.copy(blockContainer.rotation)
+      scene.add(debugBox)
+
+      console.log(`Placed block ID ${blockId} (${meshName}) at (${x}, ${y}, ${z}) | Dir: ${dir} | Rot: ${rotation} | Size: (${bboxSize.x.toFixed(2)}, ${bboxSize.y.toFixed(2)}, ${bboxSize.z.toFixed(2)})`)
     }
 
-    // Place blocks - spread out and away from spawn (0, 2, 0)
-    // Car spawns at (0, 2, 0)
+    // Make placeBlock available globally
+    placeBlockFunc = placeBlock
 
-    // Simple ramp
-    placeBlock('BlockSlopeUp', 50, 0, 0)
-
-    // Full block
-    placeBlock('Block', -50, 0, 0)
-
-    // Ramp down
-    placeBlock('BlockSlopeDown', 50, 0, -50)
-
-    // Half block
-    placeBlock('HalfBlock', -50, 0, 50)
-
-    // Bridge
-    placeBlock('BlockBridge', 0, 0, -80)
-
-    // Quarter block
-    placeBlock('QuarterBlock', 0, 0, 80)
-
-    // Inner corner
-    placeBlock('BlockInnerCorner', 80, 0, 0)
-
-    // Sloped blocks with rotation
-    placeBlock('BlockSlopedUp', -80, 0, -50, Math.PI / 2)
-    placeBlock('BlockSlopedDown', -80, 0, 50, Math.PI)
-  }, undefined, (error) => {
+    // Auto-load testrac.json track
+    console.log('Auto-loading testrac.json...')
+    loadTrackFromFile('testrac.json')
+  }).catch((error) => {
     console.error('Error loading blocks:', error)
   })
 }
@@ -704,9 +819,161 @@ function onWindowResize() {
 
 function animate() {
   requestAnimationFrame(animate)
+
+  const now = performance.now()
+  frameCount++
+
+  // Log FPS every 60 frames
+  // if (frameCount % 60 === 0) {
+  //   const fps = 60000 / (now - lastTime)
+  //   console.log(`FPS: ${fps.toFixed(1)}`)
+  //   lastTime = now
+  // }
+
   if (physicsWorld) {
     physicsWorld.stepSimulation(1 / 60, 10)
   }
   updateVehicle()
   renderer.render(scene, camera)
+}
+
+// Setup track loader
+function setupTrackLoader() {
+  const trackCodeInput = document.getElementById('track-code')
+  const loadTrackButton = document.getElementById('load-track')
+
+  loadTrackButton.addEventListener('click', () => {
+    const trackCode = trackCodeInput.value.trim()
+    if (!trackCode) {
+      alert('Please paste a track code')
+      return
+    }
+
+    try {
+      const trackData = parseTrackCode(trackCode)
+      console.log('Parsed track:', trackData)
+      loadTrackFromData(trackData)
+      trackCodeInput.value = ''
+      alert(`Loaded track: ${trackData.name} by ${trackData.author}`)
+    } catch (error) {
+      console.error('Failed to parse track code:', error)
+      alert('Failed to parse track code. Please check the format.')
+    }
+  })
+}
+
+// Load track from parsed data
+function loadTrackFromData(trackData) {
+  if (!placeBlockFunc) {
+    console.error('Blocks not loaded yet')
+    return
+  }
+
+  if (!modelMap) {
+    console.error('Model map not loaded yet')
+    return
+  }
+
+  console.log(`Loading track: ${trackData.name}`)
+  console.log(`Author: ${trackData.author}`)
+  console.log(`Parts: ${trackData.parts.length}`)
+
+  // Place each block from the track data
+  trackData.parts.forEach(part => {
+    const blockId = part.id
+
+    part.blocks.forEach(block => {
+      // Get direction from dir field (or dir.id if it's an object)
+      const dir = typeof block.dir === 'object' ? block.dir.id : block.dir
+
+      // Place the block using block ID with rotation and direction
+      placeBlockFunc(blockId, block.x, block.y, block.z, block.rotation, dir)
+    })
+  })
+}
+
+// Load track from JSON file
+async function loadTrackFromFile(filename) {
+  try {
+    const response = await fetch(`/tracks/${filename}`)
+    const trackData = await response.json()
+    console.log(`Loaded track file: ${filename}`)
+    loadTrackFromData(trackData)
+    return trackData
+  } catch (error) {
+    console.error(`Failed to load track file ${filename}:`, error)
+    return null
+  }
+}
+
+// Initialize track loader after DOM is ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', setupTrackLoader)
+} else {
+  setupTrackLoader()
+}
+
+// Block IDs from blocks1.json in order
+const BLOCK_IDS_IN_ORDER = [
+  5, 29, 53, 54, 68, 69, 70, 71, 72, 73, 86, 85, 152, 151,
+  87, 88, 144, 140, 155, 141, 154, 153, 130, 131, 132, 133
+]
+
+// Helper to create block mapping
+window.createBlockMapping = function(blockNamesInGLB) {
+  const mapping = {}
+  console.log('\n=== BLOCK MAPPING ===')
+  BLOCK_IDS_IN_ORDER.forEach((id, index) => {
+    if (index < blockNamesInGLB.length) {
+      mapping[id] = blockNamesInGLB[index]
+      console.log(`  ${id}: '${blockNamesInGLB[index]}',`)
+    }
+  })
+  console.log('\nCopy the above into BLOCK_ID_MAP in main.js')
+  return mapping
+}
+
+// Utility function to list all objects in GLB files
+window.listAllGLBObjects = async function() {
+  const glbFiles = [
+    'blocks.glb',
+    'pillar.glb',
+    'planes.glb',
+    'road_wide.glb',
+    'road.glb',
+    'signs.glb',
+    'wall_track.glb'
+  ]
+
+  const results = {}
+
+  for (const file of glbFiles) {
+    try {
+      const loader = new GLTFLoader()
+      const dracoLoader = new DRACOLoader()
+      dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/')
+      loader.setDRACOLoader(dracoLoader)
+
+      const gltf = await new Promise((resolve, reject) => {
+        loader.load(`/models/${file}`, resolve, undefined, reject)
+      })
+
+      const meshNames = []
+      gltf.scene.traverse((node) => {
+        if (node.type === 'Mesh' && node.name) {
+          meshNames.push(node.name)
+        }
+      })
+
+      results[file] = meshNames
+      console.log(`\n=== ${file} ===`)
+      console.log(meshNames)
+    } catch (error) {
+      console.error(`Error loading ${file}:`, error)
+    }
+  }
+
+  console.log('\n\n=== COMPLETE RESULTS ===')
+  console.log(JSON.stringify(results, null, 2))
+  return results
 }

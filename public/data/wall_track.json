@@ -1,0 +1,40 @@
+{
+  "examples/models/wall_track.glb": {
+    "nodes": [
+      "WallTrackBottom",
+      "WallTrackMiddle",
+      "WallTrackMiddleCorner",
+      "WallTrackFloor",
+      "WallTrackCeiling",
+      "WallTrackFloorPlaneCorner",
+      "WallTrackFloorCorner",
+      "WallTrackCeilingPlaneCorner",
+      "WallTrackCeilingCorner",
+      "WallTrackBottomCorner",
+      "WallTrackBottomInnerCorner",
+      "WallTrackInnerCorner",
+      "WallTrackSlopeToVertical"
+    ],
+    "meshes": [
+      "Base.004",
+      "WallMiddle",
+      "WallMiddle.001",
+      "WallMiddle.003",
+      "WallMiddle.004",
+      "Base.015",
+      "Base.016",
+      "Base.019",
+      "Base.020",
+      "Base.024",
+      "Base.025",
+      "Base.026",
+      "Base.014"
+    ],
+    "materials": [
+      "WallTrack",
+      "WallTrackBottom",
+      "WallTrackSides",
+      "Road"
+    ]
+  }
+}

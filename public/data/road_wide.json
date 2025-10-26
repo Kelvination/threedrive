@@ -1,0 +1,59 @@
+{
+  "examples/models/road_wide.glb": {
+    "nodes": [
+      "CheckpointWide",
+      "FinishWide",
+      "InnerCornerWide",
+      "OuterCornerWide",
+      "SlopeDownWide",
+      "SlopeUpWide",
+      "SlopeWide",
+      "StartWide",
+      "StraightWide",
+      "ToWideDiagonal",
+      "ToWideDouble",
+      "ToWideMiddle",
+      "ToWideSide",
+      "TurnShortRightWide",
+      "TurnShortLeftWide",
+      "TurnLongRightWide",
+      "TurnLongLeftWide",
+      "SlopeUpVerticalWide",
+      "SlopeDownLongWide",
+      "SlopeUpLongWide"
+    ],
+    "meshes": [
+      "Checkpoint.002",
+      "Finish.001",
+      "Plane.027",
+      "Plane.034",
+      "Plane.030",
+      "Plane.029",
+      "Plane.028",
+      "Start.003",
+      "Plane.026",
+      "Plane.002",
+      "Plane.001",
+      "Plane.035",
+      "Plane.037",
+      "Base.008",
+      "Base.009",
+      "Base.010",
+      "Base.012",
+      "Base.029",
+      "SlopeDownLong.003",
+      "SlopeUpLong.003"
+    ],
+    "materials": [
+      "Road",
+      "RoadEdgeRed",
+      "RoadBarrier",
+      "RoadEdgeWhite",
+      "Checkpoint",
+      "FinishWhite",
+      "FinishBlack",
+      "Finish",
+      "StartLine"
+    ]
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "examples/models/blocks.glb": {
+    "nodes": [
+      "Block",
+      "HalfBlock",
+      "QuarterBlock",
+      "BlockSlopedUp",
+      "BlockSlopedDown",
+      "BlockSlopedUpInnerCorner",
+      "BlockSlopedUpOuterCorner",
+      "BlockSlopedDownInnerCorner",
+      "BlockSlopedDownOuterCorner",
+      "BlockBridge",
+      "BlockBridgeCorner",
+      "BlockBridgeIntersectionT",
+      "BlockBridgeIntersectionCross",
+      "BlockSlopeVertical",
+      "BlockSlopeVerticalCornerBottom",
+      "BlockSlopeToVertical",
+      "BlockSlopeUpLong",
+      "BlockSlopeDownLong",
+      "BlockInnerCorner",
+      "BlockSlopeVerticalInnerCorner",
+      "BlockSlopeDown",
+      "BlockSlopeUp"
+    ],
+    "meshes": [
+      "Block",
+      "HalfBlock",
+      "QuarterBlock",
+      "Block.001",
+      "Block.002",
+      "Block.004",
+      "Block.005",
+      "Block.006",
+      "Block.007",
+      "Block.003",
+      "Block.008",
+      "Block.009",
+      "Block.010",
+      "Base.011",
+      "Base.006",
+      "Base.018",
+      "SlopeUpLong.002",
+      "SlopeDownLong.002",
+      "WallMiddle.002",
+      "Base.021",
+      "BlockSlopeDown",
+      "BlockSlopeUp"
+    ],
+    "materials": [
+      "BlockSurface"
+    ]
+  }
+}

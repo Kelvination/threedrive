@@ -1,0 +1,1271 @@
+{
+    "trackParts": [
+      {
+        "id": 5,
+        "category": 0,
+        "categoryName": "Start/Checkpoint/Finish",
+        "models": [
+          { "glb": "Road", "mesh": "Start" }
+        ]
+      },
+      {
+        "id": 91,
+        "category": 0,
+        "categoryName": "Start/Checkpoint/Finish",
+        "models": [
+          { "glb": "RoadWide", "mesh": "StartWide" }
+        ]
+      },
+      {
+        "id": 92,
+        "category": 0,
+        "categoryName": "Start/Checkpoint/Finish",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneStart" }
+        ]
+      },
+      {
+        "id": 93,
+        "category": 0,
+        "categoryName": "Start/Checkpoint/Finish",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneStartWide" }
+        ]
+      },
+      {
+        "id": 52,
+        "category": 0,
+        "categoryName": "Start/Checkpoint/Finish",
+        "models": [
+          { "glb": "Road", "mesh": "Checkpoint" }
+        ]
+      },
+      {
+        "id": 65,
+        "category": 0,
+        "categoryName": "Start/Checkpoint/Finish",
+        "models": [
+          { "glb": "RoadWide", "mesh": "CheckpointWide" }
+        ]
+      },
+      {
+        "id": 75,
+        "category": 0,
+        "categoryName": "Start/Checkpoint/Finish",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneCheckpoint" }
+        ]
+      },
+      {
+        "id": 77,
+        "category": 0,
+        "categoryName": "Start/Checkpoint/Finish",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneCheckpointWide" }
+        ]
+      },
+      {
+        "id": 6,
+        "category": 0,
+        "categoryName": "Start/Checkpoint/Finish",
+        "models": [
+          { "glb": "Road", "mesh": "Finish" }
+        ]
+      },
+      {
+        "id": 74,
+        "category": 0,
+        "categoryName": "Start/Checkpoint/Finish",
+        "models": [
+          { "glb": "RoadWide", "mesh": "FinishWide" }
+        ]
+      },
+      {
+        "id": 76,
+        "category": 0,
+        "categoryName": "Start/Checkpoint/Finish",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneFinish" }
+        ]
+      },
+      {
+        "id": 78,
+        "category": 0,
+        "categoryName": "Start/Checkpoint/Finish",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneFinishWide" }
+        ]
+      },
+      {
+        "id": 0,
+        "category": 1,
+        "categoryName": "Road",
+        "models": [
+          { "glb": "Road", "mesh": "Straight" }
+        ]
+      },
+      {
+        "id": 119,
+        "category": 1,
+        "categoryName": "Road",
+        "models": [
+          { "glb": "Road", "mesh": "Straight" },
+          { "glb": "Pillar", "mesh": "SurfacePillarBottom" }
+        ]
+      },
+      {
+        "id": 120,
+        "category": 1,
+        "categoryName": "Road",
+        "models": [
+          { "glb": "Road", "mesh": "Straight" },
+          { "glb": "Pillar", "mesh": "SurfacePillarShort" }
+        ]
+      },
+      {
+        "id": 1,
+        "category": 1,
+        "categoryName": "Road",
+        "models": [
+          { "glb": "Road", "mesh": "TurnSharp" }
+        ]
+      },
+      {
+        "id": 121,
+        "category": 1,
+        "categoryName": "Road",
+        "models": [
+          { "glb": "Road", "mesh": "TurnSharp" },
+          { "glb": "Pillar", "mesh": "SurfacePillarBottom" }
+        ]
+      },
+      {
+        "id": 122,
+        "category": 1,
+        "categoryName": "Road",
+        "models": [
+          { "glb": "Road", "mesh": "TurnSharp" },
+          { "glb": "Pillar", "mesh": "SurfacePillarShort" }
+        ]
+      },
+      {
+        "id": 2,
+        "category": 1,
+        "categoryName": "Road",
+        "models": [
+          { "glb": "Road", "mesh": "SlopeUp" }
+        ]
+      },
+      {
+        "id": 38,
+        "category": 1,
+        "categoryName": "Road",
+        "models": [
+          { "glb": "Road", "mesh": "SlopeUpLong" }
+        ]
+      },
+      {
+        "id": 3,
+        "category": 1,
+        "categoryName": "Road",
+        "models": [
+          { "glb": "Road", "mesh": "SlopeDown" }
+        ]
+      },
+      {
+        "id": 39,
+        "category": 1,
+        "categoryName": "Road",
+        "models": [
+          { "glb": "Road", "mesh": "SlopeDownLong" }
+        ]
+      },
+      {
+        "id": 4,
+        "category": 1,
+        "categoryName": "Road",
+        "models": [
+          { "glb": "Road", "mesh": "Slope" }
+        ]
+      },
+      {
+        "id": 40,
+        "category": 1,
+        "categoryName": "Road",
+        "models": [
+          { "glb": "Road", "mesh": "Slope" },
+          { "glb": "Pillar", "mesh": "PillarTopSlope" }
+        ]
+      },
+      {
+        "id": 84,
+        "category": 1,
+        "categoryName": "Road",
+        "models": [
+          { "glb": "Road", "mesh": "Slope" },
+          { "glb": "Pillar", "mesh": "PillarShortSlope" }
+        ]
+      },
+      {
+        "id": 98,
+        "category": 1,
+        "categoryName": "Road",
+        "models": [
+          { "glb": "Road", "mesh": "SlopeUpVertical" }
+        ]
+      },
+      {
+        "id": 43,
+        "category": 1,
+        "categoryName": "Road",
+        "models": [
+          { "glb": "Road", "mesh": "IntersectionT" }
+        ]
+      },
+      {
+        "id": 123,
+        "category": 1,
+        "categoryName": "Road",
+        "models": [
+          { "glb": "Road", "mesh": "IntersectionT" },
+          { "glb": "Pillar", "mesh": "SurfacePillarBottom" }
+        ]
+      },
+      {
+        "id": 124,
+        "category": 1,
+        "categoryName": "Road",
+        "models": [
+          { "glb": "Road", "mesh": "IntersectionT" },
+          { "glb": "Pillar", "mesh": "SurfacePillarShort" }
+        ]
+      },
+      {
+        "id": 44,
+        "category": 1,
+        "categoryName": "Road",
+        "models": [
+          { "glb": "Road", "mesh": "IntersectionCross" }
+        ]
+      },
+      {
+        "id": 125,
+        "category": 1,
+        "categoryName": "Road",
+        "models": [
+          { "glb": "Road", "mesh": "IntersectionCross" },
+          { "glb": "Pillar", "mesh": "SurfacePillarBottom" }
+        ]
+      },
+      {
+        "id": 126,
+        "category": 1,
+        "categoryName": "Road",
+        "models": [
+          { "glb": "Road", "mesh": "IntersectionCross" },
+          { "glb": "Pillar", "mesh": "SurfacePillarShort" }
+        ]
+      },
+      {
+        "id": 36,
+        "category": 2,
+        "categoryName": "Road Turns",
+        "models": [
+          { "glb": "Road", "mesh": "TurnShort" }
+        ]
+      },
+      {
+        "id": 37,
+        "category": 2,
+        "categoryName": "Road Turns",
+        "models": [
+          { "glb": "Road", "mesh": "TurnLong" }
+        ]
+      },
+      {
+        "id": 82,
+        "category": 2,
+        "categoryName": "Road Turns",
+        "models": [
+          { "glb": "Road", "mesh": "TurnLong2" }
+        ]
+      },
+      {
+        "id": 83,
+        "category": 2,
+        "categoryName": "Road Turns",
+        "models": [
+          { "glb": "Road", "mesh": "TurnLong3" }
+        ]
+      },
+      {
+        "id": 41,
+        "category": 2,
+        "categoryName": "Road Turns",
+        "models": [
+          { "glb": "Road", "mesh": "TurnS", "options": { "flipX": true } }
+        ]
+      },
+      {
+        "id": 42,
+        "category": 2,
+        "categoryName": "Road Turns",
+        "models": [
+          { "glb": "Road", "mesh": "TurnS" }
+        ]
+      },
+      {
+        "id": 94,
+        "category": 2,
+        "categoryName": "Road Turns",
+        "models": [
+          { "glb": "RoadWide", "mesh": "TurnShortLeftWide" }
+        ]
+      },
+      {
+        "id": 95,
+        "category": 2,
+        "categoryName": "Road Turns",
+        "models": [
+          { "glb": "RoadWide", "mesh": "TurnShortRightWide" }
+        ]
+      },
+      {
+        "id": 96,
+        "category": 2,
+        "categoryName": "Road Turns",
+        "models": [
+          { "glb": "RoadWide", "mesh": "TurnLongLeftWide" }
+        ]
+      },
+      {
+        "id": 97,
+        "category": 2,
+        "categoryName": "Road Turns",
+        "models": [
+          { "glb": "RoadWide", "mesh": "TurnLongRightWide" }
+        ]
+      },
+      {
+        "id": 7,
+        "category": 3,
+        "categoryName": "Road Wide",
+        "models": [
+          { "glb": "RoadWide", "mesh": "ToWideMiddle" }
+        ]
+      },
+      {
+        "id": 8,
+        "category": 3,
+        "categoryName": "Road Wide",
+        "models": [
+          { "glb": "RoadWide", "mesh": "ToWideSide", "options": { "flipX": true } }
+        ]
+      },
+      {
+        "id": 9,
+        "category": 3,
+        "categoryName": "Road Wide",
+        "models": [
+          { "glb": "RoadWide", "mesh": "ToWideSide" }
+        ]
+      },
+      {
+        "id": 117,
+        "category": 3,
+        "categoryName": "Road Wide",
+        "models": [
+          { "glb": "RoadWide", "mesh": "ToWideDouble" }
+        ]
+      },
+      {
+        "id": 118,
+        "category": 3,
+        "categoryName": "Road Wide",
+        "models": [
+          { "glb": "RoadWide", "mesh": "ToWideDiagonal" }
+        ]
+      },
+      {
+        "id": 10,
+        "category": 3,
+        "categoryName": "Road Wide",
+        "models": [
+          { "glb": "RoadWide", "mesh": "StraightWide" }
+        ]
+      },
+      {
+        "id": 11,
+        "category": 3,
+        "categoryName": "Road Wide",
+        "models": [
+          { "glb": "RoadWide", "mesh": "InnerCornerWide" }
+        ]
+      },
+      {
+        "id": 12,
+        "category": 3,
+        "categoryName": "Road Wide",
+        "models": [
+          { "glb": "RoadWide", "mesh": "OuterCornerWide" }
+        ]
+      },
+      {
+        "id": 13,
+        "category": 3,
+        "categoryName": "Road Wide",
+        "models": [
+          { "glb": "RoadWide", "mesh": "SlopeUpWide", "options": { "flipX": true } }
+        ]
+      },
+      {
+        "id": 14,
+        "category": 3,
+        "categoryName": "Road Wide",
+        "models": [
+          { "glb": "RoadWide", "mesh": "SlopeUpWide" }
+        ]
+      },
+      {
+        "id": 147,
+        "category": 3,
+        "categoryName": "Road Wide",
+        "models": [
+          { "glb": "RoadWide", "mesh": "SlopeUpLongWide", "options": { "flipX": true } }
+        ]
+      },
+      {
+        "id": 148,
+        "category": 3,
+        "categoryName": "Road Wide",
+        "models": [
+          { "glb": "RoadWide", "mesh": "SlopeUpLongWide" }
+        ]
+      },
+      {
+        "id": 15,
+        "category": 3,
+        "categoryName": "Road Wide",
+        "models": [
+          { "glb": "RoadWide", "mesh": "SlopeDownWide", "options": { "flipX": true } }
+        ]
+      },
+      {
+        "id": 16,
+        "category": 3,
+        "categoryName": "Road Wide",
+        "models": [
+          { "glb": "RoadWide", "mesh": "SlopeDownWide" }
+        ]
+      },
+      {
+        "id": 149,
+        "category": 3,
+        "categoryName": "Road Wide",
+        "models": [
+          { "glb": "RoadWide", "mesh": "SlopeDownLongWide", "options": { "flipX": true } }
+        ]
+      },
+      {
+        "id": 150,
+        "category": 3,
+        "categoryName": "Road Wide",
+        "models": [
+          { "glb": "RoadWide", "mesh": "SlopeDownLongWide" }
+        ]
+      },
+      {
+        "id": 17,
+        "category": 3,
+        "categoryName": "Road Wide",
+        "models": [
+          { "glb": "RoadWide", "mesh": "SlopeWide", "options": { "flipX": true } }
+        ]
+      },
+      {
+        "id": 18,
+        "category": 3,
+        "categoryName": "Road Wide",
+        "models": [
+          { "glb": "RoadWide", "mesh": "SlopeWide" }
+        ]
+      },
+      {
+        "id": 138,
+        "category": 3,
+        "categoryName": "Road Wide",
+        "models": [
+          { "glb": "RoadWide", "mesh": "SlopeUpVerticalWide" }
+        ]
+      },
+      {
+        "id": 139,
+        "category": 3,
+        "categoryName": "Road Wide",
+        "models": [
+          { "glb": "RoadWide", "mesh": "SlopeUpVerticalWide", "options": { "flipX": true } }
+        ]
+      },
+      {
+        "id": 25,
+        "category": 4,
+        "categoryName": "Planes",
+        "models": [
+          { "glb": "Planes", "mesh": "Plane" }
+        ]
+      },
+      {
+        "id": 23,
+        "category": 4,
+        "categoryName": "Planes",
+        "models": [
+          { "glb": "Planes", "mesh": "Plane" },
+          { "glb": "Pillar", "mesh": "SurfacePillarBottom" }
+        ]
+      },
+      {
+        "id": 24,
+        "category": 4,
+        "categoryName": "Planes",
+        "models": [
+          { "glb": "Planes", "mesh": "Plane" },
+          { "glb": "Pillar", "mesh": "SurfacePillarShort" }
+        ]
+      },
+      {
+        "id": 55,
+        "category": 4,
+        "categoryName": "Planes",
+        "models": [
+          { "glb": "Planes", "mesh": "HalfPlane" }
+        ]
+      },
+      {
+        "id": 56,
+        "category": 4,
+        "categoryName": "Planes",
+        "models": [
+          { "glb": "Planes", "mesh": "QuarterPlane" }
+        ]
+      },
+      {
+        "id": 33,
+        "category": 4,
+        "categoryName": "Planes",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneSlopeUp" }
+        ]
+      },
+      {
+        "id": 145,
+        "category": 4,
+        "categoryName": "Planes",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneSlopeUpLong" }
+        ]
+      },
+      {
+        "id": 34,
+        "category": 4,
+        "categoryName": "Planes",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneSlopeDown" }
+        ]
+      },
+      {
+        "id": 146,
+        "category": 4,
+        "categoryName": "Planes",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneSlopeDownLong" }
+        ]
+      },
+      {
+        "id": 35,
+        "category": 4,
+        "categoryName": "Planes",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneSlope" }
+        ]
+      },
+      {
+        "id": 99,
+        "category": 4,
+        "categoryName": "Planes",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneSlope" },
+          { "glb": "Pillar", "mesh": "PillarTopSlope" }
+        ]
+      },
+      {
+        "id": 100,
+        "category": 4,
+        "categoryName": "Planes",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneSlope" },
+          { "glb": "Pillar", "mesh": "PillarShortSlope" }
+        ]
+      },
+      {
+        "id": 90,
+        "category": 4,
+        "categoryName": "Planes",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneSlopeVertical" }
+        ]
+      },
+      {
+        "id": 143,
+        "category": 4,
+        "categoryName": "Planes",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneSlopeToVertical" }
+        ]
+      },
+      {
+        "id": 57,
+        "category": 4,
+        "categoryName": "Planes",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneBridge" }
+        ]
+      },
+      {
+        "id": 127,
+        "category": 4,
+        "categoryName": "Planes",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneBridgeCorner" }
+        ]
+      },
+      {
+        "id": 128,
+        "category": 4,
+        "categoryName": "Planes",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneBridgeIntersectionT" }
+        ]
+      },
+      {
+        "id": 129,
+        "category": 4,
+        "categoryName": "Planes",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneBridgeIntersectionCross" }
+        ]
+      },
+      {
+        "id": 26,
+        "category": 4,
+        "categoryName": "Planes",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneWall" }
+        ]
+      },
+      {
+        "id": 27,
+        "category": 4,
+        "categoryName": "Planes",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneWallCorner" }
+        ]
+      },
+      {
+        "id": 28,
+        "category": 4,
+        "categoryName": "Planes",
+        "models": [
+          { "glb": "Planes", "mesh": "PlaneWallInnerCorner" }
+        ]
+      },
+      {
+        "id": 29,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "Block" }
+        ]
+      },
+      {
+        "id": 53,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "HalfBlock" }
+        ]
+      },
+      {
+        "id": 54,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "QuarterBlock" }
+        ]
+      },
+      {
+        "id": 68,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockSlopedDown" }
+        ]
+      },
+      {
+        "id": 69,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockSlopedDownInnerCorner" }
+        ]
+      },
+      {
+        "id": 70,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockSlopedDownOuterCorner" }
+        ]
+      },
+      {
+        "id": 71,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockSlopedUp" }
+        ]
+      },
+      {
+        "id": 72,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockSlopedUpInnerCorner" }
+        ]
+      },
+      {
+        "id": 73,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockSlopedUpOuterCorner" }
+        ]
+      },
+      {
+        "id": 86,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockSlopeDown" }
+        ]
+      },
+      {
+        "id": 85,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockSlopeUp" }
+        ]
+      },
+      {
+        "id": 152,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockSlopeDownLong" }
+        ]
+      },
+      {
+        "id": 151,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockSlopeUpLong" }
+        ]
+      },
+      {
+        "id": 87,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockSlopeVertical", "options": { "flipY": true } }
+        ]
+      },
+      {
+        "id": 88,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockSlopeVertical" }
+        ]
+      },
+      {
+        "id": 144,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockSlopeToVertical" }
+        ]
+      },
+      {
+        "id": 140,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockSlopeVerticalCornerBottom", "options": { "flipY": true } }
+        ]
+      },
+      {
+        "id": 155,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockInnerCorner" }
+        ]
+      },
+      {
+        "id": 141,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockSlopeVerticalCornerBottom" }
+        ]
+      },
+      {
+        "id": 154,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockSlopeVerticalInnerCorner", "options": { "flipY": true } }
+        ]
+      },
+      {
+        "id": 153,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockSlopeVerticalInnerCorner" }
+        ]
+      },
+      {
+        "id": 130,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockBridge" }
+        ]
+      },
+      {
+        "id": 131,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockBridgeCorner" }
+        ]
+      },
+      {
+        "id": 132,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockBridgeIntersectionT" }
+        ]
+      },
+      {
+        "id": 133,
+        "category": 5,
+        "categoryName": "Blocks",
+        "models": [
+          { "glb": "Blocks", "mesh": "BlockBridgeIntersectionCross" }
+        ]
+      },
+      {
+        "id": 30,
+        "category": 6,
+        "categoryName": "Wall Track",
+        "models": [
+          { "glb": "WallTrack", "mesh": "WallTrackBottom", "options": { "flipY": true } }
+        ]
+      },
+      {
+        "id": 31,
+        "category": 6,
+        "categoryName": "Wall Track",
+        "models": [
+          { "glb": "WallTrack", "mesh": "WallTrackMiddle" }
+        ]
+      },
+      {
+        "id": 32,
+        "category": 6,
+        "categoryName": "Wall Track",
+        "models": [
+          { "glb": "WallTrack", "mesh": "WallTrackBottom" }
+        ]
+      },
+      {
+        "id": 142,
+        "category": 6,
+        "categoryName": "Wall Track",
+        "models": [
+          { "glb": "WallTrack", "mesh": "WallTrackSlopeToVertical" }
+        ]
+      },
+      {
+        "id": 51,
+        "category": 6,
+        "categoryName": "Wall Track",
+        "models": [
+          { "glb": "WallTrack", "mesh": "WallTrackBottomCorner", "options": { "flipY": true } }
+        ]
+      },
+      {
+        "id": 50,
+        "category": 6,
+        "categoryName": "Wall Track",
+        "models": [
+          { "glb": "WallTrack", "mesh": "WallTrackMiddleCorner" }
+        ]
+      },
+      {
+        "id": 49,
+        "category": 6,
+        "categoryName": "Wall Track",
+        "models": [
+          { "glb": "WallTrack", "mesh": "WallTrackBottomCorner" }
+        ]
+      },
+      {
+        "id": 81,
+        "category": 6,
+        "categoryName": "Wall Track",
+        "models": [
+          { "glb": "WallTrack", "mesh": "WallTrackBottomInnerCorner", "options": { "flipY": true } }
+        ]
+      },
+      {
+        "id": 80,
+        "category": 6,
+        "categoryName": "Wall Track",
+        "models": [
+          { "glb": "WallTrack", "mesh": "WallTrackInnerCorner" }
+        ]
+      },
+      {
+        "id": 79,
+        "category": 6,
+        "categoryName": "Wall Track",
+        "models": [
+          { "glb": "WallTrack", "mesh": "WallTrackBottomInnerCorner" }
+        ]
+      },
+      {
+        "id": 67,
+        "category": 6,
+        "categoryName": "Wall Track",
+        "models": [
+          { "glb": "WallTrack", "mesh": "WallTrackFloor" }
+        ]
+      },
+      {
+        "id": 136,
+        "category": 6,
+        "categoryName": "Wall Track",
+        "models": [
+          { "glb": "WallTrack", "mesh": "WallTrackFloorCorner" }
+        ]
+      },
+      {
+        "id": 137,
+        "category": 6,
+        "categoryName": "Wall Track",
+        "models": [
+          { "glb": "WallTrack", "mesh": "WallTrackFloorPlaneCorner" }
+        ]
+      },
+      {
+        "id": 66,
+        "category": 6,
+        "categoryName": "Wall Track",
+        "models": [
+          { "glb": "WallTrack", "mesh": "WallTrackCeiling" }
+        ]
+      },
+      {
+        "id": 134,
+        "category": 6,
+        "categoryName": "Wall Track",
+        "models": [
+          { "glb": "WallTrack", "mesh": "WallTrackCeilingCorner" }
+        ]
+      },
+      {
+        "id": 135,
+        "category": 6,
+        "categoryName": "Wall Track",
+        "models": [
+          { "glb": "WallTrack", "mesh": "WallTrackCeilingPlaneCorner" }
+        ]
+      },
+      {
+        "id": 19,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarTop" }
+        ]
+      },
+      {
+        "id": 20,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarMiddle" }
+        ]
+      },
+      {
+        "id": 21,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarBottom" }
+        ]
+      },
+      {
+        "id": 22,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarShort" }
+        ]
+      },
+      {
+        "id": 45,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarBranch1" }
+        ]
+      },
+      {
+        "id": 101,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarBranch1Top" }
+        ]
+      },
+      {
+        "id": 103,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarBranch1Middle" }
+        ]
+      },
+      {
+        "id": 102,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarBranch1Bottom" }
+        ]
+      },
+      {
+        "id": 46,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarBranch2" }
+        ]
+      },
+      {
+        "id": 104,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarBranch2Top" }
+        ]
+      },
+      {
+        "id": 105,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarBranch2Middle" }
+        ]
+      },
+      {
+        "id": 106,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarBranch2Bottom" }
+        ]
+      },
+      {
+        "id": 47,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarBranch3" }
+        ]
+      },
+      {
+        "id": 107,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarBranch3Top" }
+        ]
+      },
+      {
+        "id": 108,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarBranch3Middle" }
+        ]
+      },
+      {
+        "id": 109,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarBranch3Bottom" }
+        ]
+      },
+      {
+        "id": 48,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarBranch4" }
+        ]
+      },
+      {
+        "id": 110,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarBranch4Top" }
+        ]
+      },
+      {
+        "id": 111,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarBranch4Middle" }
+        ]
+      },
+      {
+        "id": 112,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarBranch4Bottom" }
+        ]
+      },
+      {
+        "id": 113,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarBranch5" }
+        ]
+      },
+      {
+        "id": 114,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarBranch5Top" }
+        ]
+      },
+      {
+        "id": 115,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarBranch5Middle" }
+        ]
+      },
+      {
+        "id": 116,
+        "category": 7,
+        "categoryName": "Pillars",
+        "models": [
+          { "glb": "Pillar", "mesh": "PillarBranch5Bottom" }
+        ]
+      },
+      {
+        "id": 58,
+        "category": 8,
+        "categoryName": "Signs",
+        "models": [
+          { "glb": "Signs", "mesh": "SignArrowRight", "options": { "flipX": true } }
+        ]
+      },
+      {
+        "id": 59,
+        "category": 8,
+        "categoryName": "Signs",
+        "models": [
+          { "glb": "Signs", "mesh": "SignArrowRight" }
+        ]
+      },
+      {
+        "id": 61,
+        "category": 8,
+        "categoryName": "Signs",
+        "models": [
+          { "glb": "Signs", "mesh": "SignArrowUp" }
+        ]
+      },
+      {
+        "id": 62,
+        "category": 8,
+        "categoryName": "Signs",
+        "models": [
+          { "glb": "Signs", "mesh": "SignArrowUp", "options": { "flipY": true } }
+        ]
+      },
+      {
+        "id": 63,
+        "category": 8,
+        "categoryName": "Signs",
+        "models": [
+          { "glb": "Signs", "mesh": "SignWarning" }
+        ]
+      },
+      {
+        "id": 64,
+        "category": 8,
+        "categoryName": "Signs",
+        "models": [
+          { "glb": "Signs", "mesh": "SignWrongWay" }
+        ]
+      }
+    ],
+    "glbFiles": {
+      "Road": "road.glb",
+      "RoadWide": "road_wide.glb",
+      "Planes": "planes.glb",
+      "Pillar": "pillar.glb",
+      "Blocks": "blocks.glb",
+      "WallTrack": "wall_track.glb",
+      "Signs": "signs.glb"
+    },
+    "categories": {
+      "0": "Start/Checkpoint/Finish",
+      "1": "Road",
+      "2": "Road Turns",
+      "3": "Road Wide",
+      "4": "Planes",
+      "5": "Blocks",
+      "6": "Wall Track",
+      "7": "Pillars",
+      "8": "Signs"
+    }
+  }
+  

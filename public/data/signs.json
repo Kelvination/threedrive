@@ -1,0 +1,24 @@
+{
+  "examples/models/signs.glb": {
+    "nodes": [
+      "SignWrongWay",
+      "SignArrowRight",
+      "SignArrowUp",
+      "SignWarning"
+    ],
+    "meshes": [
+      "SignArrowRight.002",
+      "SignArrowRight",
+      "SignArrowRight.004",
+      "SignArrowRight.003"
+    ],
+    "materials": [
+      "WallTrack",
+      "WallTrackBottom",
+      "SignRed",
+      "SignBlack",
+      "WallTrackSides",
+      "SignYellow"
+    ]
+  }
+}
