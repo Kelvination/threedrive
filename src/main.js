@@ -82,7 +82,7 @@ function init() {
   setupScene()
   createGround()
   // createRamps() // Disabled for now
-  loadBlocks()
+  loadGLBTrack('splinetrack.glb') // Load GLB track by default
   createVehicle()
   setupControls()
   setupGUI()
@@ -400,6 +400,188 @@ async function loadAllGLBs() {
 
   await Promise.all(loadPromises)
   console.log('All GLB files loaded:', Object.keys(loadedGLBs))
+}
+
+// Load a GLB file as a track
+async function loadGLBTrack(filename = 'splinetrack.glb') {
+  try {
+    const loader = new GLTFLoader()
+    const dracoLoader = new DRACOLoader()
+    dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/')
+    loader.setDRACOLoader(dracoLoader)
+
+    const gltf = await new Promise((resolve, reject) => {
+      loader.load(
+        `/${filename}`,
+        (gltf) => {
+          console.log(`Loaded GLB track: ${filename}`)
+          resolve(gltf)
+        },
+        undefined,
+        (error) => {
+          console.error(`Error loading GLB track ${filename}:`, error)
+          reject(error)
+        }
+      )
+    })
+
+    // Clone the scene to add it to our scene
+    const trackModel = gltf.scene.clone()
+    
+    // Scale the track by 5x
+    trackModel.scale.set(5, 5, 5)
+    
+    // Swap Y and Z by modifying geometry vertices
+    trackModel.traverse((child) => {
+      if (child.isMesh && child.geometry) {
+        const positions = child.geometry.attributes.position
+        if (positions) {
+          const posArray = positions.array
+          // Swap Y and Z for each vertex (positions are x, y, z, x, y, z, ...)
+          for (let i = 0; i < posArray.length; i += 3) {
+            const y = posArray[i + 1]
+            const z = posArray[i + 2]
+            posArray[i + 1] = z  // Y becomes Z
+            posArray[i + 2] = y  // Z becomes Y
+          }
+          positions.needsUpdate = true
+          child.geometry.computeBoundingBox()
+        }
+      }
+    })
+    
+    // Disable shadows for performance
+    trackModel.traverse((child) => {
+      if (child.isMesh) {
+        child.castShadow = false
+        child.receiveShadow = false
+      }
+    })
+
+    // Add track to scene first so we can compute world transforms
+    scene.add(trackModel)
+
+    // Update matrix world so we can get correct world positions
+    trackModel.updateMatrixWorld(true)
+
+    // Add physics collision for each mesh in the track
+    trackModel.traverse((child) => {
+      if (child.isMesh && child.geometry) {
+        // Get the world position and rotation
+        const worldPosition = new THREE.Vector3()
+        const worldQuaternion = new THREE.Quaternion()
+        const worldScale = new THREE.Vector3()
+        child.getWorldPosition(worldPosition)
+        child.getWorldQuaternion(worldQuaternion)
+        child.getWorldScale(worldScale)
+
+        // Get geometry data
+        const geometry = child.geometry
+        const positions = geometry.attributes.position
+        const indices = geometry.index
+
+        if (!positions || positions.count === 0) {
+          return
+        }
+
+        // Create triangle mesh shape from actual geometry
+        const triangleMesh = new Ammo.btTriangleMesh()
+
+        // Get vertices array
+        const vertices = positions.array
+        const vertexCount = positions.count
+
+        // Get indices if available, otherwise generate them
+        let indexArray
+        let indexCount
+        if (indices) {
+          indexArray = indices.array
+          indexCount = indices.count
+        } else {
+          // Generate indices if not present (assume triangles)
+          indexCount = vertexCount
+          indexArray = new Uint32Array(vertexCount)
+          for (let i = 0; i < vertexCount; i++) {
+            indexArray[i] = i
+          }
+        }
+
+        // Add triangles to the mesh
+        // Note: After swapping Y and Z, vertices are (x, z, y) format
+        for (let i = 0; i < indexCount; i += 3) {
+          const i0 = indexArray[i] * 3
+          const i1 = indexArray[i + 1] * 3
+          const i2 = indexArray[i + 2] * 3
+
+          // Get vertices (already swapped: x, z, y)
+          const v0 = new Ammo.btVector3(vertices[i0], vertices[i0 + 1], vertices[i0 + 2])
+          const v1 = new Ammo.btVector3(vertices[i1], vertices[i1 + 1], vertices[i1 + 2])
+          const v2 = new Ammo.btVector3(vertices[i2], vertices[i2 + 1], vertices[i2 + 2])
+
+          // Apply world scale
+          v0.op_mul(worldScale.x)
+          v1.op_mul(worldScale.x)
+          v2.op_mul(worldScale.x)
+
+          triangleMesh.addTriangle(v0, v1, v2, true) // true = remove duplicate vertices
+
+          // Clean up temporary vectors
+          Ammo.destroy(v0)
+          Ammo.destroy(v1)
+          Ammo.destroy(v2)
+        }
+
+        // Create BVH triangle mesh shape (optimized for static meshes)
+        const useQuantizedAabbCompression = true
+        const meshShape = new Ammo.btBvhTriangleMeshShape(triangleMesh, useQuantizedAabbCompression, true)
+
+        // Create physics body at origin (mesh vertices are already in world space)
+        const trackTransform = new Ammo.btTransform()
+        trackTransform.setIdentity()
+        trackTransform.setOrigin(new Ammo.btVector3(
+          worldPosition.x,
+          worldPosition.y,
+          worldPosition.z
+        ))
+        trackTransform.setRotation(new Ammo.btQuaternion(
+          worldQuaternion.x,
+          worldQuaternion.y,
+          worldQuaternion.z,
+          worldQuaternion.w
+        ))
+
+        const motionState = new Ammo.btDefaultMotionState(trackTransform)
+        const rbInfo = new Ammo.btRigidBodyConstructionInfo(
+          0, // mass = 0 for static objects
+          motionState,
+          meshShape,
+          new Ammo.btVector3(0, 0, 0)
+        )
+        const trackBody = new Ammo.btRigidBody(rbInfo)
+        trackBody.setFriction(0.8)
+        trackBody.setActivationState(4) // DISABLE_DEACTIVATION
+        physicsWorld.addRigidBody(trackBody)
+
+        // Add visual debug mesh to show physics body (clone the actual geometry)
+        const debugGeometry = geometry.clone()
+        const debugMaterial = new THREE.MeshBasicMaterial({
+          color: 0x00ff00,
+          wireframe: true,
+          transparent: true,
+          opacity: 0.5
+        })
+        const debugMesh = new THREE.Mesh(debugGeometry, debugMaterial)
+        debugMesh.position.copy(worldPosition)
+        debugMesh.quaternion.copy(worldQuaternion)
+        debugMesh.scale.copy(worldScale)
+        scene.add(debugMesh)
+      }
+    })
+
+    console.log(`Successfully loaded and added physics for GLB track: ${filename}`)
+  } catch (error) {
+    console.error(`Failed to load GLB track ${filename}:`, error)
+  }
 }
 
 function loadBlocks() {
